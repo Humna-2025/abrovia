@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
-import '../../widgets/abrovia_widgets.dart';
-import 'profile_setup_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:abrovia/core/theme/app_theme.dart';
+import 'package:abrovia/services/firebase_service.dart';
+import 'package:abrovia/widgets/abrovia_widgets.dart';
+import 'package:abrovia/screens/auth/profile_setup_screen.dart';
+import 'package:abrovia/screens/home/main_navigation_screen.dart';
 
 class LoginSignupScreen extends StatefulWidget {
   const LoginSignupScreen({super.key});
@@ -13,6 +16,65 @@ class LoginSignupScreen extends StatefulWidget {
 class _LoginSignupScreenState extends State<LoginSignupScreen> {
   bool _isLogin = true;
   bool _obscurePassword = true;
+  bool _loading = false;
+
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
+
+  Future<void> _submit() async {
+    final email = _emailCtrl.text.trim();
+    final pass = _passCtrl.text.trim();
+    final name = _nameCtrl.text.trim();
+
+    if (email.isEmpty || pass.length < 6) {
+      _showMsg('Enter a valid email and a password (min 6 characters).');
+      return;
+    }
+    if (!_isLogin && name.isEmpty) {
+      _showMsg('Please enter your full name.');
+      return;
+    }
+
+    setState(() => _loading = true);
+    try {
+      if (_isLogin) {
+        await FirebaseService.signIn(email: email, password: pass);
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        );
+      } else {
+        await FirebaseService.signUp(name: name, email: email, password: pass);
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      _showMsg(e.message ?? 'Authentication failed.');
+    } catch (e) {
+      _showMsg('Error: $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _showMsg(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: AppColors.primaryBlue),
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +99,8 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 6),
               Text(
                 _isLogin
-                    ? 'Sign in to check your AI university matches and applications.'
-                    : 'Start your free study abroad assessment in 60 seconds.',
+                    ? 'Sign in to sync your AI university matches and applications.'
+                    : 'Create your Abrovia cloud account in 30 seconds.',
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
@@ -49,8 +111,9 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                 const Text('Full Name',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
-                const TextField(
-                  decoration: InputDecoration(
+                TextField(
+                  controller: _nameCtrl,
+                  decoration: const InputDecoration(
                     hintText: 'Ayesha Tariq',
                     prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
                   ),
@@ -60,9 +123,10 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const Text('Email Address',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              const TextField(
+              TextField(
+                controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   hintText: 'ayesha.student@gmail.com',
                   prefixIcon: Icon(Icons.email_outlined, size: 20),
                 ),
@@ -72,6 +136,7 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               TextField(
+                controller: _passCtrl,
                 obscureText: _obscurePassword,
                 decoration: InputDecoration(
                   hintText: '••••••••',
@@ -90,41 +155,39 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               ),
               const SizedBox(height: 22),
               ElevatedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const ProfileSetupScreen(),
-                    ),
-                  );
-                },
-                child: Text(_isLogin ? 'Sign In' : 'Create Account'),
+                onPressed: _loading ? null : _submit,
+                child: _loading
+                    ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white),
+                )
+                    : Text(_isLogin ? 'Sign In' : 'Create Account'),
               ),
               const SizedBox(height: 14),
-              OutlinedButton.icon(
+              OutlinedButton(
                 onPressed: () {
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const ProfileSetupScreen(),
+                      builder: (_) => const MainNavigationScreen(),
                     ),
                   );
                 },
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 48),
+                  minimumSize: const Size(double.infinity, 46),
                   side: const BorderSide(color: AppColors.borderLight),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: const Icon(Icons.g_mobiledata_rounded,
-                    size: 28, color: AppColors.primaryBlue),
-                label: const Text(
-                  'Continue with Google (UI Preview)',
+                child: const Text(
+                  'Continue as Guest (Demo Mode)',
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                    fontSize: 13.5,
                   ),
                 ),
               ),
@@ -159,4 +222,3 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     );
   }
 }
-
