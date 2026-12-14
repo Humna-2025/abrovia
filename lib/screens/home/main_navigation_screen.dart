@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
-import 'home_dashboard_screen.dart';
-import '../explore/explore_screen.dart';
-import '../ai/ai_counsellor_screen.dart';
-import '../applications/applications_screen.dart';
-import '../profile/profile_screen.dart';
+import '../../../core/theme/app_theme.dart';
+import '../home_dashboard_screen.dart';
+import '../../explore/explore_screen.dart';
+import '../../ai/ai_counsellor_screen.dart';
+import '../../applications/applications_screen.dart';
+import '../../profile/profile_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
