@@ -122,9 +122,9 @@ class HomeDashboardScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        _statPill('18 Unis Matched'),
+                        _statPill('18 Unis'),
                         const SizedBox(width: 8),
-                        _statPill('7 Scholarships'),
+                        _statPill('7 Grants'),
                         const SizedBox(width: 8),
                         _statPill('IELTS 7.0'),
                       ],
@@ -134,11 +134,11 @@ class HomeDashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
 
-              // Study Destinations Horizontal Strip
+              // Study Destinations Horizontal Strip (Height increased to 112 to prevent bottom overflow)
               const SectionHeader(title: 'Popular Destinations'),
               const SizedBox(height: 10),
               SizedBox(
-                height: 92,
+                height: 112,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: MockData.destinations.length,
@@ -146,7 +146,7 @@ class HomeDashboardScreen extends StatelessWidget {
                   itemBuilder: (_, index) {
                     final d = MockData.destinations[index];
                     return Container(
-                      width: 108,
+                      width: 114,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -160,18 +160,25 @@ class HomeDashboardScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(d['flag']!, style: const TextStyle(fontSize: 20)),
-                              Text(
-                                d['unis']!,
-                                style: const TextStyle(
-                                    fontSize: 10.5,
-                                    color: AppColors.textSecondary,
-                                    fontWeight: FontWeight.w600),
+                              Text(d['flag']!,
+                                  style: const TextStyle(fontSize: 20)),
+                              Flexible(
+                                child: Text(
+                                  d['unis']!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 10.5,
+                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.w600),
+                                ),
                               ),
                             ],
                           ),
                           Text(
                             d['name']!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                                 fontSize: 13, fontWeight: FontWeight.w700),
                           ),
@@ -184,6 +191,8 @@ class HomeDashboardScreen extends StatelessWidget {
                             ),
                             child: Text(
                               d['tag']!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   fontSize: 10,
                                   color: AppColors.primaryBlue,
@@ -198,7 +207,7 @@ class HomeDashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
 
-              // Top AI University Matches
+              // Top AI University Matches (Wrapped in Expanded to prevent right overflow)
               const SectionHeader(title: 'Top AI University Matches'),
               const SizedBox(height: 10),
               ...MockData.universities.take(2).map((uni) {
@@ -224,7 +233,8 @@ class HomeDashboardScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Text(uni.flag, style: const TextStyle(fontSize: 22)),
+                            Text(uni.flag,
+                                style: const TextStyle(fontSize: 22)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
@@ -240,6 +250,8 @@ class HomeDashboardScreen extends StatelessWidget {
                                   ),
                                   Text(
                                     '${uni.city}, ${uni.country} • QS #${uni.qsRank}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                         fontSize: 12,
                                         color: AppColors.textSecondary),
@@ -247,20 +259,25 @@ class HomeDashboardScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 6),
                             MatchBadge(percent: uni.matchPercent),
                           ],
                         ),
                         const SizedBox(height: 10),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              uni.topProgram,
-                              style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primaryBlue),
+                            Expanded(
+                              child: Text(
+                                uni.topProgram,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.primaryBlue),
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               uni.pkrEquivalent,
                               style: const TextStyle(
@@ -328,6 +345,8 @@ class HomeDashboardScreen extends StatelessWidget {
                               const SizedBox(height: 3),
                               Text(
                                 '${sch.fundingType} • Deadline: ${sch.deadline}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                     fontSize: 11.5,
                                     color: AppColors.textSecondary),
@@ -448,4 +467,3 @@ class NotificationsScreen extends StatelessWidget {
     );
   }
 }
-
