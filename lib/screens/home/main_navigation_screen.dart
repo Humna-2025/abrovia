@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
-import '../home_dashboard_screen.dart';
-import '../../explore/explore_screen.dart';
-import '../../ai/ai_counsellor_screen.dart';
-import '../../applications/applications_screen.dart';
-import '../../profile/profile_screen.dart';
+import 'package:abrovia/core/theme/app_theme.dart';
+import 'package:abrovia/screens/home/home_dashboard_screen.dart';
+import 'package:abrovia/screens/explore/explore_screen.dart';
+import 'package:abrovia/screens/ai/ai_counsellor_screen.dart';
+import 'package:abrovia/screens/applications/applications_screen.dart';
+import 'package:abrovia/screens/profile/profile_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -74,4 +74,3 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 }
-
