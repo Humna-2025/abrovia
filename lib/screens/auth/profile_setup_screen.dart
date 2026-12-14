@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../services/firebase_service.dart';
 import '../home/main_navigation_screen.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
@@ -12,6 +13,9 @@ class ProfileSetupScreen extends StatefulWidget {
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   String _degree = "Master's (MS)";
   String _englishTest = 'IELTS 7.0';
+  bool _saving = false;
+  final _fieldCtrl = TextEditingController(text: 'Computer Science / AI');
+  final _cgpaCtrl = TextEditingController(text: '3.68');
   final List<String> _selectedCountries = ['Germany', 'UK'];
   final List<String> _countries = [
     'Germany',
@@ -21,6 +25,35 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     'Hungary',
     'Malaysia',
   ];
+
+  Future<void> _saveAndContinue() async {
+    setState(() => _saving = true);
+    try {
+      await FirebaseService.saveAcademicProfile(
+        degree: _degree,
+        fieldOfStudy: _fieldCtrl.text,
+        cgpa: _cgpaCtrl.text,
+        englishTest: _englishTest,
+        countries: _selectedCountries,
+      );
+    } catch (_) {
+      // Proceed even in offline/guest mode
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+          (route) => false,
+    );
+  }
+
+  @override
+  void dispose() {
+    _fieldCtrl.dispose();
+    _cgpaCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +77,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Complete your academic profile so Abrovia AI can calculate your exact university & scholarship matches.',
+                        'Complete your academic profile so Abrovia AI can calculate and sync your university & scholarship matches.',
                         style: TextStyle(
                           fontSize: 12.5,
                           color: AppColors.darkNavy,
@@ -80,8 +113,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               const Text('Field of Study',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
-              const TextField(
-                decoration: InputDecoration(
+              TextField(
+                controller: _fieldCtrl,
+                decoration: const InputDecoration(
                   hintText: 'Computer Science / Artificial Intelligence',
                   prefixIcon: Icon(Icons.menu_book_rounded, size: 20),
                 ),
@@ -89,17 +123,19 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('CGPA / %',
+                        const Text('CGPA / %',
                             style: TextStyle(
                                 fontSize: 13, fontWeight: FontWeight.w700)),
-                        SizedBox(height: 6),
+                        const SizedBox(height: 6),
                         TextField(
+                          controller: _cgpaCtrl,
                           keyboardType: TextInputType.number,
-                          decoration: InputDecoration(hintText: '3.68 / 4.00'),
+                          decoration:
+                          const InputDecoration(hintText: '3.68 / 4.00'),
                         ),
                       ],
                     ),
@@ -114,7 +150,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                 fontSize: 13, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
-                          value: _englishTest,
+                          initialValue: _englishTest,
                           items: const [
                             DropdownMenuItem(
                                 value: 'IELTS 7.0', child: Text('IELTS 7.0')),
@@ -166,17 +202,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const MainNavigationScreen(),
-                    ),
-                        (route) => false,
-                  );
-                },
+                onPressed: _saving ? null : _saveAndContinue,
                 icon: const Icon(Icons.auto_awesome, size: 18),
-                label: const Text('Find My AI Matches'),
+                label: Text(
+                    _saving ? 'Saving to Cloud...' : 'Find My AI Matches'),
               ),
             ],
           ),
@@ -185,4 +214,3 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     );
   }
 }
-
