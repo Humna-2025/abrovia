@@ -47,11 +47,17 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     try {
       if (_isLogin) {
         await FirebaseService.signIn(email: email, password: pass);
+        if (!mounted) return;
+        _goToOnboardingAndSetup();
       } else {
         await FirebaseService.signUp(name: name, email: email, password: pass);
+        await FirebaseService.signOut();
+        if (!mounted) return;
+        _passCtrl.clear();
+        setState(() => _isLogin = true);
+        _showMsg('Account created successfully! Please sign in now.',
+            isSuccess: true);
       }
-      if (!mounted) return;
-      _goToOnboardingAndSetup();
     } on FirebaseAuthException catch (e) {
       _showMsg(e.message ?? 'Authentication failed.');
     } catch (e) {
@@ -80,9 +86,13 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     }
   }
 
-  void _showMsg(String msg) {
+  void _showMsg(String msg, {bool isSuccess = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: AppColors.primaryBlue),
+      SnackBar(
+        content: Text(msg),
+        backgroundColor:
+            isSuccess ? AppColors.accentGreen : AppColors.primaryBlue,
+      ),
     );
   }
 
@@ -117,8 +127,8 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 6),
               Text(
                 _isLogin
-                    ? 'Sign in to continue to your study abroad setup.'
-                    : 'Create your Abrovia cloud account in 30 seconds.',
+                    ? 'Sign in with your account to continue.'
+                    : 'Register your student account first, then sign in.',
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
