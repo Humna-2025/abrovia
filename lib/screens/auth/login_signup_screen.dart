@@ -39,25 +39,22 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
 
     setState(() => _loading = true);
     try {
+      bool completed;
       if (_isLogin) {
-        await FirebaseService.signIn(email: email, password: pass);
-        final done = await FirebaseService.hasCompletedOnboarding();
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-            done ? const MainNavigationScreen() : const ProfileSetupScreen(),
-          ),
-        );
+        completed = await FirebaseService.signIn(email: email, password: pass);
       } else {
-        await FirebaseService.signUp(name: name, email: email, password: pass);
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
-        );
+        completed = await FirebaseService.signUp(
+            name: name, email: email, password: pass);
       }
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => completed
+              ? const MainNavigationScreen()
+              : const ProfileSetupScreen(),
+        ),
+      );
     } on FirebaseAuthException catch (e) {
       _showMsg(e.message ?? 'Authentication failed.');
     } catch (e) {
@@ -70,15 +67,14 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
   Future<void> _handleGoogleSignIn() async {
     setState(() => _loading = true);
     try {
-      final cred = await FirebaseService.signInWithGoogle();
-      if (cred == null || !mounted) return;
-      final done = await FirebaseService.hasCompletedOnboarding();
-      if (!mounted) return;
+      final completed = await FirebaseService.signInWithGoogle();
+      if (completed == null || !mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) =>
-          done ? const MainNavigationScreen() : const ProfileSetupScreen(),
+          builder: (_) => completed
+              ? const MainNavigationScreen()
+              : const ProfileSetupScreen(),
         ),
       );
     } on GoogleSignInException catch (e) {
@@ -92,14 +88,6 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
-  }
-
-  void _continueAsGuest() {
-    FirebaseService.isGuestMode = true;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
-    );
   }
 
   void _showMsg(String msg) {
@@ -139,8 +127,8 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 6),
               Text(
                 _isLogin
-                    ? 'Sign in to access your profile, scholarships, and visa checklists.'
-                    : 'Create your Abrovia cloud account in 30 seconds.',
+                    ? 'Sign in with Google or Email to sync your profile and applications.'
+                    : 'Create your Abrovia student account in 30 seconds.',
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
@@ -229,7 +217,15 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 10),
               Center(
                 child: TextButton(
-                  onPressed: _loading ? null : _continueAsGuest,
+                  onPressed: () {
+                    FirebaseService.enterGuestMode();
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MainNavigationScreen(),
+                      ),
+                    );
+                  },
                   child: const Text(
                     'Guest Sign In (Demonstration Only)',
                     style: TextStyle(
