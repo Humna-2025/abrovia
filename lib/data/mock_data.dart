@@ -1,13 +1,6 @@
-import '../models/app_models.dart';
+﻿import '../models/app_models.dart';
 
 class MockData {
-  static const String studentName = "Ayesha Tariq";
-  static const String studentCity = "Rawalpindi, Pakistan";
-  static const String targetDegree = "MS Computer Science / AI";
-  static const String cgpa = "3.68 / 4.00";
-  static const String ieltsScore = "7.0 Band";
-  static const String budgetRange = "PKR 2.5M / yr";
-
   static const List<Map<String, String>> destinations = [
     {"name": "Germany", "flag": "🇩🇪", "unis": "42 Unis", "tag": "Low Tuition"},
     {"name": "UK", "flag": "🇬🇧", "unis": "68 Unis", "tag": "1-Yr Masters"},
@@ -165,28 +158,27 @@ class MockData {
   static const List<DocumentItem> documents = [
     DocumentItem(
       title: 'BS Transcript & Degree (HEC Attested)',
-      subtitle: 'OCR Verified • CGPA 3.68 Extracted',
+      subtitle: 'Required for Germany, Europe & Gulf visas',
       status: 'Verified',
-      date: '10 Dec 2026',
+      date: 'Ready',
     ),
     DocumentItem(
-      title: 'IELTS Academic TRF',
-      subtitle: 'OCR Verified • Overall 7.0 (L:7.5 R:7.0 W:6.5 S:7.0)',
+      title: 'IELTS / PTE / MOI Certificate',
+      subtitle: 'Language proficiency proof',
       status: 'Verified',
-      date: '05 Dec 2026',
+      date: 'Ready',
     ),
     DocumentItem(
       title: 'Pakistani Passport (Bio Page)',
-      subtitle: 'Valid until Oct 2031',
+      subtitle: 'Valid for at least 18 months',
       status: 'Uploaded',
-      date: '01 Dec 2026',
+      date: 'Uploaded',
     ),
     DocumentItem(
       title: 'Statement of Purpose (SOP)',
-      subtitle: 'Draft ready for AI review',
+      subtitle: 'Tailored to target university & program',
       status: 'Pending',
       date: 'Action needed',
     ),
   ];
 }
-
