@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
-import '../../services/firebase_service.dart';
-import '../../widgets/abrovia_widgets.dart';
-import '../home/main_navigation_screen.dart';
-import 'login_signup_screen.dart';
-import 'profile_setup_screen.dart';
+import 'package:abrovia/core/theme/app_theme.dart';
+import 'package:abrovia/services/firebase_service.dart';
+import 'package:abrovia/widgets/abrovia_widgets.dart';
+import 'package:abrovia/screens/auth/login_signup_screen.dart';
+import 'package:abrovia/screens/auth/profile_setup_screen.dart';
+import 'package:abrovia/screens/home/main_navigation_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,21 +17,22 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _routeUser();
+    _navigateNext();
   }
 
-  Future<void> _routeUser() async {
-    await Future.delayed(const Duration(seconds: 2));
+  Future<void> _navigateNext() async {
+    await Future.delayed(const Duration(milliseconds: 2500));
     if (!mounted) return;
-    final user = FirebaseService.currentUser;
-    if (user != null) {
-      final done = await FirebaseService.hasCompletedOnboarding();
+
+    if (FirebaseService.currentUser != null) {
+      final profile = await FirebaseService.loadCurrentUserProfile();
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) =>
-          done ? const MainNavigationScreen() : const ProfileSetupScreen(),
+          builder: (_) => profile.onboardingCompleted
+              ? const MainNavigationScreen()
+              : const ProfileSetupScreen(),
         ),
       );
     } else {
@@ -102,21 +103,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<Map<String, dynamic>> _slides = [
     {
       'icon': Icons.travel_explore_rounded,
-      'title': 'Official Scholarship & University Hub',
+      'title': 'Official Global Scholarships',
       'desc':
-      'Explore verified portals from HEC Pakistan, DAAD Germany, Erasmus Mundus, Türkiye Bursları, China CSC, and Study UK.',
+      'Explore verified DAAD, Erasmus Mundus, CSC China, Türkiye Bursları, Chevening UK, and HEC Pakistan opportunities.',
     },
     {
       'icon': Icons.verified_user_rounded,
-      'title': 'HEC, IBCC & Embassy Visa Checklists',
+      'title': 'HEC Attestation & Visa Roadmaps',
       'desc':
-      'Follow verified step-by-step attestation and student visa guides opened directly inside Abrovia.',
+      'Follow step-by-step document checklists and open official government portals directly inside Abrovia.',
     },
     {
       'icon': Icons.support_agent_rounded,
-      'title': 'Smart Study Abroad Assistant',
+      'title': 'Instant Study Abroad Guidance',
       'desc':
-      'Get instant answers on blocked accounts, IELTS rules, and scholarship deadlines tailored to your profile.',
+      'Check CGPA & IELTS eligibility, compare PKR costs, and get clear answers without agent fees.',
     },
   ];
 
@@ -137,8 +138,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     onPressed: () {
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(
-                            builder: (_) => const LoginSignupScreen()),
+                        MaterialPageRoute(builder: (_) => const LoginSignupScreen()),
                       );
                     },
                     child: const Text('Skip'),
@@ -222,8 +222,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   } else {
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(
-                          builder: (_) => const LoginSignupScreen()),
+                      MaterialPageRoute(builder: (_) => const LoginSignupScreen()),
                     );
                   }
                 },
