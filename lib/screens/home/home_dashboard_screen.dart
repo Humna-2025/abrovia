@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
@@ -7,6 +7,9 @@ import 'package:abrovia/widgets/abrovia_widgets.dart';
 import 'package:abrovia/screens/explore/detail_screens.dart';
 import 'package:abrovia/screens/explore/official_portals_screen.dart';
 import 'package:abrovia/screens/profile/document_vault_screen.dart';
+import 'package:abrovia/screens/ai/ai_counsellor_screen.dart';
+import 'package:abrovia/screens/applications/applications_screen.dart';
+import 'package:abrovia/screens/auth/profile_setup_screen.dart';
 
 class HomeDashboardScreen extends StatelessWidget {
   const HomeDashboardScreen({super.key});
@@ -20,17 +23,17 @@ class HomeDashboardScreen extends StatelessWidget {
         child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           stream: user != null
               ? FirebaseFirestore.instance
-              .collection('students')
-              .doc(user.uid)
-              .snapshots()
+                  .collection('students')
+                  .doc(user.uid)
+                  .snapshots()
               : null,
           builder: (context, snapshot) {
             final data = snapshot.data?.data() ?? {};
             final displayName = (data['name'] as String?)?.isNotEmpty == true
                 ? data['name'] as String
                 : (user?.displayName?.isNotEmpty == true
-                ? user!.displayName!
-                : 'Guest Student');
+                    ? user!.displayName!
+                    : 'Guest Student');
             final firstName = displayName.split(' ').first;
             final degree = (data['degree'] as String?) ?? "Master's (MS)";
             final field =
@@ -50,27 +53,21 @@ class HomeDashboardScreen extends StatelessWidget {
                       Row(
                         children: [
                           IconButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const DocumentVaultScreen(),
-                                ),
-                              );
-                            },
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const DocumentVaultScreen()),
+                            ),
                             icon: const Icon(Icons.folder_shared_outlined,
                                 color: AppColors.textPrimary),
                             tooltip: 'Document Vault',
                           ),
                           IconButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const NotificationsScreen(),
-                                ),
-                              );
-                            },
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const NotificationsScreen()),
+                            ),
                             icon: const Badge(
                               smallSize: 8,
                               child: Icon(Icons.notifications_none_rounded,
@@ -119,7 +116,7 @@ class HomeDashboardScreen extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color:
-                                      Colors.white.withValues(alpha: 0.85),
+                                          Colors.white.withValues(alpha: 0.85),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -161,10 +158,18 @@ class HomeDashboardScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Row(
+                  const SizedBox(height: 18),
+                  const SectionHeader(title: 'Quick Services & Portals'),
+                  const SizedBox(height: 10),
+                  GridView.count(
+                    crossAxisCount: 3,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 1.02,
                     children: [
-                      _quickActionCard(
+                      _serviceTile(
                         context,
                         icon: Icons.public_rounded,
                         label: 'Official\nScholarships',
@@ -172,12 +177,11 @@ class HomeDashboardScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (_) =>
-                            const OfficialPortalsScreen(initialFilter: 1),
+                                const OfficialPortalsScreen(initialFilter: 1),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      _quickActionCard(
+                      _serviceTile(
                         context,
                         icon: Icons.verified_user_outlined,
                         label: 'Visa & HEC\nAttestation',
@@ -185,20 +189,48 @@ class HomeDashboardScreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (_) =>
-                            const OfficialPortalsScreen(initialFilter: 2),
+                                const OfficialPortalsScreen(initialFilter: 2),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      _quickActionCard(
+                      _serviceTile(
                         context,
                         icon: Icons.folder_copy_outlined,
-                        label: 'Document\nChecklist',
+                        label: 'Document\nVault',
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const DocumentVaultScreen(),
-                          ),
+                              builder: (_) => const DocumentVaultScreen()),
+                        ),
+                      ),
+                      _serviceTile(
+                        context,
+                        icon: Icons.support_agent_rounded,
+                        label: 'Guidance\nAssistant',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const AiCounsellorScreen()),
+                        ),
+                      ),
+                      _serviceTile(
+                        context,
+                        icon: Icons.assignment_turned_in_outlined,
+                        label: 'Deadline\nTracker',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const ApplicationsScreen()),
+                        ),
+                      ),
+                      _serviceTile(
+                        context,
+                        icon: Icons.tune_rounded,
+                        label: 'Update\nCGPA / IELTS',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const ProfileSetupScreen()),
                         ),
                       ),
                     ],
@@ -228,7 +260,7 @@ class HomeDashboardScreen extends StatelessWidget {
                             children: [
                               Row(
                                 mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(d['flag']!,
                                       style: const TextStyle(fontSize: 20)),
@@ -280,15 +312,13 @@ class HomeDashboardScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   ...MockData.universities.take(2).map((uni) {
                     return GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                UniversityDetailScreen(university: uni),
-                          ),
-                        );
-                      },
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              UniversityDetailScreen(university: uni),
+                        ),
+                      ),
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(14),
@@ -308,7 +338,7 @@ class HomeDashboardScreen extends StatelessWidget {
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         uni.name,
@@ -371,39 +401,40 @@ class HomeDashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _quickActionCard(BuildContext context,
+  Widget _serviceTile(BuildContext context,
       {required IconData icon,
-        required String label,
-        required VoidCallback onTap}) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.borderLight),
-          ),
-          child: Column(
-            children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: AppColors.softBlueBg,
-                child: Icon(icon, color: AppColors.primaryBlue, size: 19),
+      required String label,
+      required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.borderLight),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: AppColors.softBlueBg,
+              child: Icon(icon, color: AppColors.primaryBlue, size: 19),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
               ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
