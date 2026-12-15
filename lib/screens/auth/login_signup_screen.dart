@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
 import 'package:abrovia/services/firebase_service.dart';
 import 'package:abrovia/widgets/abrovia_widgets.dart';
@@ -62,6 +63,33 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     }
   }
 
+  Future<void> _handleGoogleSignIn() async {
+    setState(() => _loading = true);
+    try {
+      final cred = await FirebaseService.signInWithGoogle();
+      if (cred == null || !mounted) return;
+      final isNewUser = cred.additionalUserInfo?.isNewUser ?? false;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => isNewUser
+              ? const ProfileSetupScreen()
+              : const MainNavigationScreen(),
+        ),
+      );
+    } on GoogleSignInException catch (e) {
+      if (e.code != GoogleSignInExceptionCode.canceled) {
+        _showMsg('Google Sign-In failed: ${e.description ?? e.code.name}');
+      }
+    } on FirebaseAuthException catch (e) {
+      _showMsg(e.message ?? 'Firebase Auth failed.');
+    } catch (e) {
+      _showMsg('Google Sign-In error: $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   void _showMsg(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(msg), backgroundColor: AppColors.primaryBlue),
@@ -87,7 +115,7 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Center(child: AbroviaLogo(size: 46)),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               Text(
                 _isLogin ? 'Welcome Back' : 'Create Student Account',
                 style: const TextStyle(
@@ -106,7 +134,7 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               if (!_isLogin) ...[
                 const Text('Full Name',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -153,7 +181,7 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: _loading ? null : _submit,
                 child: _loading
@@ -165,33 +193,49 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                 )
                     : Text(_isLogin ? 'Sign In' : 'Create Account'),
               ),
-              const SizedBox(height: 14),
-              OutlinedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const MainNavigationScreen(),
-                    ),
-                  );
-                },
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _loading ? null : _handleGoogleSignIn,
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 46),
+                  minimumSize: const Size(double.infinity, 48),
                   side: const BorderSide(color: AppColors.borderLight),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Continue as Guest (Demo Mode)',
+                icon: const Icon(Icons.g_mobiledata_rounded,
+                    size: 28, color: AppColors.primaryBlue),
+                label: const Text(
+                  'Continue with Google',
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 10),
+              Center(
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MainNavigationScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    'Continue as Guest (Demo Mode)',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
