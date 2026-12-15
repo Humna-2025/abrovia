@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../services/firebase_service.dart';
 import '../../widgets/abrovia_widgets.dart';
+import '../home/main_navigation_screen.dart';
 import 'login_signup_screen.dart';
+import 'profile_setup_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -14,13 +17,29 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    _routeUser();
+  }
+
+  Future<void> _routeUser() async {
+    await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    final user = FirebaseService.currentUser;
+    if (user != null) {
+      final done = await FirebaseService.hasCompletedOnboarding();
       if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+          done ? const MainNavigationScreen() : const ProfileSetupScreen(),
+        ),
+      );
+    } else {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const OnboardingScreen()),
       );
-    });
+    }
   }
 
   @override
@@ -83,21 +102,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<Map<String, dynamic>> _slides = [
     {
       'icon': Icons.travel_explore_rounded,
-      'title': 'AI University & Scholarship Match',
+      'title': 'Official Scholarship & University Hub',
       'desc':
-      'Discover verified programs and fully funded scholarships across Germany, UK, Australia, and Europe tailored to your CGPA.',
+      'Explore verified portals from HEC Pakistan, DAAD Germany, Erasmus Mundus, Türkiye Bursları, China CSC, and Study UK.',
     },
     {
-      'icon': Icons.document_scanner_rounded,
-      'title': 'Smart OCR Document Vault',
+      'icon': Icons.verified_user_rounded,
+      'title': 'HEC, IBCC & Embassy Visa Checklists',
       'desc':
-      'Scan transcripts, IELTS certificates, and passports to auto-verify eligibility and track HEC/MOFA attestation.',
+      'Follow verified step-by-step attestation and student visa guides opened directly inside Abrovia.',
     },
     {
       'icon': Icons.support_agent_rounded,
-      'title': '24/7 AI Study Abroad Counsellor',
+      'title': 'Smart Study Abroad Assistant',
       'desc':
-      'Get honest admission chances, PKR fee estimates, and step-by-step visa checklists without hidden agent fees.',
+      'Get instant answers on blocked accounts, IELTS rules, and scholarship deadlines tailored to your profile.',
     },
   ];
 
@@ -118,7 +137,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     onPressed: () {
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (_) => const LoginSignupScreen()),
+                        MaterialPageRoute(
+                            builder: (_) => const LoginSignupScreen()),
                       );
                     },
                     child: const Text('Skip'),
@@ -202,7 +222,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   } else {
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (_) => const LoginSignupScreen()),
+                      MaterialPageRoute(
+                          builder: (_) => const LoginSignupScreen()),
                     );
                   }
                 },
@@ -215,4 +236,3 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 }
-
