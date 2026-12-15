@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
 import 'package:abrovia/services/firebase_service.dart';
 import 'package:abrovia/widgets/abrovia_widgets.dart';
-import 'package:abrovia/screens/auth/profile_setup_screen.dart';
-import 'package:abrovia/screens/home/main_navigation_screen.dart';
+import 'package:abrovia/screens/auth/splash_onboarding_screen.dart';
 
 class LoginSignupScreen extends StatefulWidget {
   const LoginSignupScreen({super.key});
@@ -23,6 +22,13 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
+  void _goToOnboardingAndSetup() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+    );
+  }
+
   Future<void> _submit() async {
     final email = _emailCtrl.text.trim();
     final pass = _passCtrl.text.trim();
@@ -39,22 +45,13 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
 
     setState(() => _loading = true);
     try {
-      bool completed;
       if (_isLogin) {
-        completed = await FirebaseService.signIn(email: email, password: pass);
+        await FirebaseService.signIn(email: email, password: pass);
       } else {
-        completed = await FirebaseService.signUp(
-            name: name, email: email, password: pass);
+        await FirebaseService.signUp(name: name, email: email, password: pass);
       }
       if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => completed
-              ? const MainNavigationScreen()
-              : const ProfileSetupScreen(),
-        ),
-      );
+      _goToOnboardingAndSetup();
     } on FirebaseAuthException catch (e) {
       _showMsg(e.message ?? 'Authentication failed.');
     } catch (e) {
@@ -67,16 +64,9 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
   Future<void> _handleGoogleSignIn() async {
     setState(() => _loading = true);
     try {
-      final completed = await FirebaseService.signInWithGoogle();
-      if (completed == null || !mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => completed
-              ? const MainNavigationScreen()
-              : const ProfileSetupScreen(),
-        ),
-      );
+      final cred = await FirebaseService.signInWithGoogle();
+      if (cred == null || !mounted) return;
+      _goToOnboardingAndSetup();
     } on GoogleSignInException catch (e) {
       if (e.code != GoogleSignInExceptionCode.canceled) {
         _showMsg('Google Sign-In failed: ${e.description ?? e.code.name}');
@@ -127,8 +117,8 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 6),
               Text(
                 _isLogin
-                    ? 'Sign in with Google or Email to sync your profile and applications.'
-                    : 'Create your Abrovia student account in 30 seconds.',
+                    ? 'Sign in to continue to your study abroad setup.'
+                    : 'Create your Abrovia cloud account in 30 seconds.',
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
@@ -186,11 +176,11 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                 onPressed: _loading ? null : _submit,
                 child: _loading
                     ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white),
-                )
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      )
                     : Text(_isLogin ? 'Sign In' : 'Create Account'),
               ),
               const SizedBox(height: 12),
@@ -217,17 +207,9 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 10),
               Center(
                 child: TextButton(
-                  onPressed: () {
-                    FirebaseService.enterGuestMode();
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MainNavigationScreen(),
-                      ),
-                    );
-                  },
+                  onPressed: _goToOnboardingAndSetup,
                   child: const Text(
-                    'Guest Sign In (Demonstration Only)',
+                    'Continue as Guest',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w600,
