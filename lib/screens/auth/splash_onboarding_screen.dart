@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
-import 'package:abrovia/services/firebase_service.dart';
 import 'package:abrovia/widgets/abrovia_widgets.dart';
 import 'package:abrovia/screens/auth/login_signup_screen.dart';
 import 'package:abrovia/screens/auth/profile_setup_screen.dart';
-import 'package:abrovia/screens/home/main_navigation_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,30 +15,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigateNext();
-  }
-
-  Future<void> _navigateNext() async {
-    await Future.delayed(const Duration(milliseconds: 2500));
-    if (!mounted) return;
-
-    if (FirebaseService.currentUser != null) {
-      final profile = await FirebaseService.loadCurrentUserProfile();
+    Future.delayed(const Duration(milliseconds: 3500), () {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => profile.onboardingCompleted
-              ? const MainNavigationScreen()
-              : const ProfileSetupScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const LoginSignupScreen()),
       );
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-      );
-    }
+    });
   }
 
   @override
@@ -103,23 +84,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<Map<String, dynamic>> _slides = [
     {
       'icon': Icons.travel_explore_rounded,
-      'title': 'Official Global Scholarships',
+      'title': 'AI University & Scholarship Match',
       'desc':
-      'Explore verified DAAD, Erasmus Mundus, CSC China, Türkiye Bursları, Chevening UK, and HEC Pakistan opportunities.',
+          'Discover verified programs and fully funded scholarships across Germany, UK, Europe, China, and Türkiye tailored to your CGPA.',
     },
     {
-      'icon': Icons.verified_user_rounded,
-      'title': 'HEC Attestation & Visa Roadmaps',
+      'icon': Icons.document_scanner_rounded,
+      'title': 'Smart OCR Document Vault',
       'desc':
-      'Follow step-by-step document checklists and open official government portals directly inside Abrovia.',
+          'Manage transcripts, IELTS certificates, and passports to verify eligibility and track HEC & MOFA attestation.',
     },
     {
       'icon': Icons.support_agent_rounded,
-      'title': 'Instant Study Abroad Guidance',
+      'title': '24/7 Study Abroad Guidance',
       'desc':
-      'Check CGPA & IELTS eligibility, compare PKR costs, and get clear answers without agent fees.',
+          'Get honest admission chances, PKR fee estimates, and official embassy checklists without hidden agent fees.',
     },
   ];
+
+  void _goToProfileSetup() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,13 +123,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   const AbroviaLogo(size: 36),
                   TextButton(
-                    onPressed: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (_) => const LoginSignupScreen()),
-                      );
-                    },
-                    child: const Text('Skip'),
+                    onPressed: _goToProfileSetup,
+                    child: const Text('Skip to Setup'),
                   ),
                 ],
               ),
@@ -197,7 +180,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
                   _slides.length,
-                      (i) => AnimatedContainer(
+                  (i) => AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     height: 7,
@@ -220,13 +203,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       curve: Curves.easeOut,
                     );
                   } else {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginSignupScreen()),
-                    );
+                    _goToProfileSetup();
                   }
                 },
-                child: Text(_page == _slides.length - 1 ? 'Get Started' : 'Next'),
+                child: Text(_page == _slides.length - 1
+                    ? 'Continue to Degree & IELTS Setup'
+                    : 'Next'),
               ),
             ],
           ),
