@@ -41,10 +41,14 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     try {
       if (_isLogin) {
         await FirebaseService.signIn(email: email, password: pass);
+        final done = await FirebaseService.hasCompletedOnboarding();
         if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+          MaterialPageRoute(
+            builder: (_) =>
+            done ? const MainNavigationScreen() : const ProfileSetupScreen(),
+          ),
         );
       } else {
         await FirebaseService.signUp(name: name, email: email, password: pass);
@@ -68,13 +72,13 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     try {
       final cred = await FirebaseService.signInWithGoogle();
       if (cred == null || !mounted) return;
-      final isNewUser = cred.additionalUserInfo?.isNewUser ?? false;
+      final done = await FirebaseService.hasCompletedOnboarding();
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => isNewUser
-              ? const ProfileSetupScreen()
-              : const MainNavigationScreen(),
+          builder: (_) =>
+          done ? const MainNavigationScreen() : const ProfileSetupScreen(),
         ),
       );
     } on GoogleSignInException catch (e) {
@@ -88,6 +92,14 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  void _continueAsGuest() {
+    FirebaseService.isGuestMode = true;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+    );
   }
 
   void _showMsg(String msg) {
@@ -127,7 +139,7 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 6),
               Text(
                 _isLogin
-                    ? 'Sign in to sync your AI university matches and applications.'
+                    ? 'Sign in to access your profile, scholarships, and visa checklists.'
                     : 'Create your Abrovia cloud account in 30 seconds.',
                 style: const TextStyle(
                   fontSize: 13,
@@ -142,7 +154,7 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                 TextField(
                   controller: _nameCtrl,
                   decoration: const InputDecoration(
-                    hintText: 'Ayesha Tariq',
+                    hintText: 'Enter your full name',
                     prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
                   ),
                 ),
@@ -155,7 +167,7 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                 controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  hintText: 'ayesha.student@gmail.com',
+                  hintText: 'student@gmail.com',
                   prefixIcon: Icon(Icons.email_outlined, size: 20),
                 ),
               ),
@@ -217,16 +229,9 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 10),
               Center(
                 child: TextButton(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MainNavigationScreen(),
-                      ),
-                    );
-                  },
+                  onPressed: _loading ? null : _continueAsGuest,
                   child: const Text(
-                    'Continue as Guest (Demo Mode)',
+                    'Guest Sign In (Demonstration Only)',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w600,
