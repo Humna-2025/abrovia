@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
 
@@ -53,13 +53,13 @@ class _InAppBrowserScreenState extends State<InAppBrowserScreen> {
         ],
         bottom: _progress < 100
             ? PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: LinearProgressIndicator(
-            value: _progress / 100,
-            backgroundColor: AppColors.softBlueBg,
-            color: AppColors.primaryBlue,
-          ),
-        )
+                preferredSize: const Size.fromHeight(3),
+                child: LinearProgressIndicator(
+                  value: _progress / 100,
+                  backgroundColor: AppColors.softBlueBg,
+                  color: AppColors.primaryBlue,
+                ),
+              )
             : null,
       ),
       body: SafeArea(
@@ -68,4 +68,3 @@ class _InAppBrowserScreenState extends State<InAppBrowserScreen> {
     );
   }
 }
-
