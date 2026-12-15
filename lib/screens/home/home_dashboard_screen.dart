@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
 import 'package:abrovia/data/mock_data.dart';
+import 'package:abrovia/services/ai_matching_service.dart';
 import 'package:abrovia/widgets/abrovia_widgets.dart';
 import 'package:abrovia/screens/explore/detail_screens.dart';
 import 'package:abrovia/screens/explore/official_portals_screen.dart';
@@ -135,7 +136,7 @@ class HomeDashboardScreen extends StatelessWidget {
                               ),
                               alignment: Alignment.center,
                               child: const Text(
-                                '94%',
+                                '%',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w800,
@@ -360,7 +361,7 @@ class HomeDashboardScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                MatchBadge(percent: uni.matchPercent),
+                                MatchBadge(percent: AiMatchingService.scoreUniversity(uni, cgpaStr: cgpa, englishStr: english, preferredCountries: data['preferredCountries'] as List<dynamic>?)),
                               ],
                             ),
                             const SizedBox(height: 10),
@@ -530,3 +531,4 @@ class NotificationsScreen extends StatelessWidget {
     );
   }
 }
+
