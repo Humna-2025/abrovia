@@ -1,267 +1,138 @@
-import '../models/app_models.dart';
+import 'package:abrovia/models/app_models.dart';
 
 class OfficialPortal {
   final String id;
-  final String title;
-  final String organization;
+  final String name;
   final String country;
   final String flag;
-  final String domain;
   final String url;
-  final String category; // Scholarship, Attestation, Visa
-  final String fundingSummary;
-  final String deadlineWindow;
-  final String eligibilitySummary;
-  final List<String> requiredDocs;
+  final String coverage;
+  final String degreeLevels;
+  final String keyRequirement;
+  final String deadlineSummary;
 
   const OfficialPortal({
     required this.id,
-    required this.title,
-    required this.organization,
+    required this.name,
     required this.country,
     required this.flag,
-    required this.domain,
     required this.url,
-    required this.category,
-    required this.fundingSummary,
-    required this.deadlineWindow,
-    required this.eligibilitySummary,
-    required this.requiredDocs,
+    required this.coverage,
+    required this.degreeLevels,
+    required this.keyRequirement,
+    required this.deadlineSummary,
   });
 }
 
-class VisaGuideItem {
-  final String country;
-  final String flag;
-  final String visaType;
-  final String financialProof;
-  final String processingTime;
-  final String officialUrl;
-  final List<String> steps;
-
-  const VisaGuideItem({
-    required this.country,
-    required this.flag,
-    required this.visaType,
-    required this.financialProof,
-    required this.processingTime,
-    required this.officialUrl,
-    required this.steps,
-  });
-}
-
-class OfficialKnowledgeBase {
-  static const List<OfficialPortal> officialPortals = [
-    OfficialPortal(
-      id: 'hec',
-      title: 'HEC Pakistan Foreign Scholarships & Attestation',
-      organization: 'Higher Education Commission (HEC) Pakistan',
-      country: 'Pakistan',
-      flag: '🇵🇰',
-      domain: 'hec.gov.pk',
-      url: 'https://www.hec.gov.pk/english/scholarshipsgrants/lao/pages/default.aspx',
-      category: 'Scholarship & Attestation',
-      fundingSummary: 'Nominates Pakistani/AJK nationals for CSC China, Stipendium Hungaricum, Commonwealth & foreign G2G grants',
-      deadlineWindow: 'Varies by bilateral program (Oct – Feb)',
-      eligibilitySummary: 'Pakistani/AJK citizen; valid HEC HAT (MS/PhD) or USAT (BS) score required on e-portal',
-      requiredDocs: [
-        'CNIC / B-Form & Pakistani Passport',
-        'HEC Attested Matric, Inter & BS/MS Degrees',
-        'Valid HAT / USAT Test Scorecard',
-        'Medical Fitness Certificate & Police Clearance',
-      ],
-    ),
+class OfficialSourcesData {
+  static const List<OfficialPortal> portals = [
     OfficialPortal(
       id: 'daad',
-      title: 'DAAD Germany Scholarship Database',
-      organization: 'Deutscher Akademischer Austauschdienst (DAAD)',
+      name: 'DAAD Germany (Pakistani Students)',
       country: 'Germany',
       flag: '🇩🇪',
-      domain: 'daad.de',
-      url: 'https://www.daad.pk/en/find-funding/scholarship-database/',
-      category: 'Scholarship',
-      fundingSummary: '€934/month (Masters) or €1,300/month (PhD) + travel allowance, health insurance & tuition waiver',
-      deadlineWindow: 'Aug – Nov annually (EPOS / Study Scholarships)',
-      eligibilitySummary: '16-year HEC-recognized Bachelor degree; strong CGPA; IELTS 6.5 or German B2/C1 depending on course',
-      requiredDocs: [
-        'Europass CV & Motivation Letter',
-        'HEC Attested Transcripts & Degree',
-        'IELTS / TOEFL or MOI Certificate',
-        'Two Academic Recommendation Letters',
-      ],
+      url: 'https://www.daad.pk/en/find-funding/daad-scholarship-programmes-for-pakistan/',
+      coverage: '€992/month (Masters) to €1,300/month (PhD) + travel & insurance',
+      degreeLevels: 'Masters (EPOS / STEM), PhD & Research Grants',
+      keyRequirement: '16-year HEC-attested BS degree, IELTS 6.5+, German Blocked Account (€11,904) if self-funded',
+      deadlineSummary: 'August – November annually (varies by EPOS/STEM course)',
+    ),
+    OfficialPortal(
+      id: 'hec',
+      name: 'HEC Pakistan Scholarship Portal',
+      country: 'Pakistan / Global',
+      flag: '🇵🇰',
+      url: 'https://scholarship.hec.gov.pk/',
+      coverage: 'Nominating body for Stipendium Hungaricum, CSC China, Commonwealth & Overseas PhD',
+      degreeLevels: 'BS, MS/MPhil, PhD & Post-Doc',
+      keyRequirement: 'CNIC registration, HEC Degree Attestation, HAT/USAT test score where required',
+      deadlineSummary: 'Rolling cycles (e.g., CSC China & Hungary close in January)',
     ),
     OfficialPortal(
       id: 'erasmus',
-      title: 'Erasmus Mundus Joint Masters Catalogue',
-      organization: 'European Education and Culture Executive Agency (EACEA)',
+      name: 'Erasmus Mundus Joint Masters (EU)',
       country: 'European Union',
       flag: '🇪🇺',
-      domain: 'erasmus-plus.ec.europa.eu',
       url: 'https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters',
-      category: 'Scholarship',
-      fundingSummary: '€1,400/month full living stipend + 100% tuition waiver + travel & visa installation allowance across 2+ EU countries',
-      deadlineWindow: 'Oct – Jan annually (for Sept intake)',
-      eligibilitySummary: 'Completed 16-year Bachelor degree before enrollment; IELTS 6.5+ / TOEFL iBT 90+',
-      requiredDocs: [
-        'Passport & Proof of Residence',
-        'Official Bachelor Degree & Transcripts',
-        'IELTS / TOEFL Scorecard',
-        '2 Reference Letters & Program-Specific SOP',
-      ],
+      coverage: 'Full tuition waiver + €1,400/month living stipend + travel & visa support',
+      degreeLevels: 'Joint Masters across 2–3 European universities (200+ courses)',
+      keyRequirement: '16-year Bachelor degree, IELTS 6.5 / TOEFL, 2 recommendation letters & motivation letter',
+      deadlineSummary: 'October – February each academic cycle',
+    ),
+    OfficialPortal(
+      id: 'csc',
+      name: 'China Scholarship Council (CSC)',
+      country: 'China',
+      flag: '🇨🇳',
+      url: 'https://campuschina.org',
+      coverage: 'Full tuition, free university dorm, medical insurance + CNY 2,500–3,500/month',
+      degreeLevels: 'BS, Masters & PhD (Type A via HEC & Type B via Chinese Universities)',
+      keyRequirement: 'HEC portal nomination (Type A) or Pre-admission letter, Physical Examination Form, Police Clearance',
+      deadlineSummary: 'HEC Nomination: Early January | University Track: March–April',
     ),
     OfficialPortal(
       id: 'turkiye',
-      title: 'Türkiye Bursları Government Scholarships',
-      organization: 'Presidency for Turks Abroad and Related Communities (YTB)',
+      name: 'Türkiye Bursları (Turkish Government)',
       country: 'Türkiye',
       flag: '🇹🇷',
-      domain: 'turkiyeburslari.gov.tr',
-      url: 'https://turkiyeburslari.gov.tr',
-      category: 'Scholarship',
-      fundingSummary: 'Full tuition + monthly stipend + free university dormitory + 1-year Turkish language course + return flight + health insurance',
-      deadlineWindow: '10 Jan – 20 Feb annually',
-      eligibilitySummary: 'Min 70% marks for BS, 75% for MS/PhD (90% for Health Sciences); Age under 21 (BS), 30 (MS), 35 (PhD)',
-      requiredDocs: [
-        'Valid Passport or National ID (CNIC)',
-        'Matric, FSc / BS Transcripts & Certificates',
-        'Letter of Intent (SOP) & 2 Reference Letters',
-        'IELTS/GRE (only if required by chosen Turkish university)',
-      ],
+      url: 'https://www.turkiyeburslari.gov.tr/',
+      coverage: 'Full tuition, monthly stipend, free dormitory, return flight & 1-year Turkish language course',
+      degreeLevels: 'Associate, Bachelor’s (min 70%), Master’s & PhD (min 75%)',
+      keyRequirement: 'Age limits (BS <21, MS <30, PhD <35), academic transcripts & intent letter',
+      deadlineSummary: '10 January – 20 February annually',
     ),
     OfficialPortal(
-      id: 'china',
-      title: 'China CSC Government Scholarships',
-      organization: 'China Scholarship Council (Campus China)',
-      country: 'China',
-      flag: '🇨🇳',
-      domain: 'campuschina.org',
-      url: 'https://campuschina.org',
-      category: 'Scholarship',
-      fundingSummary: 'Full tuition + free on-campus accommodation + CNY 3,000/mo (MS) or CNY 3,500/mo (PhD) + medical insurance',
-      deadlineWindow: 'Nov – Mar annually (Type A via HEC & Type B direct to university)',
-      eligibilitySummary: 'Pakistani citizen in good health; under 25 (BS), 35 (MS), 40 (PhD); English Proficiency Certificate (MOI) accepted',
-      requiredDocs: [
-        'CSC Online Application Form + HEC LAO Form (for Type A)',
-        'Notarized Highest Degree & Transcripts',
-        'Study Plan / Research Proposal (800+ words)',
-        'Foreigner Physical Examination Form & Police Clearance',
-      ],
-    ),
-    OfficialPortal(
-      id: 'uk',
-      title: 'British Council Study UK & GREAT Scholarships',
-      organization: 'British Council & UK Government GREAT Campaign',
+      id: 'chevening',
+      name: 'Chevening UK Government Scholarships',
       country: 'United Kingdom',
       flag: '🇬🇧',
-      domain: 'britishcouncil.pk',
-      url: 'https://www.britishcouncil.pk/study-uk/scholarships-funding/great-scholarships-pakistan',
-      category: 'Scholarship',
-      fundingSummary: 'Minimum £10,000 towards 1-year UK taught Master tuition fees at participating UK universities (plus Chevening & Commonwealth routes)',
-      deadlineWindow: 'Feb – May annually (varies by participating UK university)',
-      eligibilitySummary: 'Pakistani passport holder & permanent resident; undergraduate degree; university offer letter; IELTS/UKVI English requirement',
-      requiredDocs: [
-        'Pakistani Passport & University Admission Offer',
-        'Bachelor Degree & Transcripts',
-        'IELTS Academic / UKVI SELT Score',
-        'Personal Statement & Ambassadorial Motivation Essay',
-      ],
+      url: 'https://www.chevening.org/scholarship/pakistan/',
+      coverage: '100% UK university tuition, monthly living allowance, flights & UK student visa fee',
+      degreeLevels: '1-Year Taught Master’s Degree at any UK university',
+      keyRequirement: 'Pakistani citizenship, completed Bachelor’s degree & 2 years (2,800 hours) work experience',
+      deadlineSummary: 'August – November annually',
     ),
   ];
 
-  static const List<VisaGuideItem> visaGuides = [
-    VisaGuideItem(
-      country: 'Germany',
-      flag: '🇩🇪',
-      visaType: 'National Student Visa (Section 16b)',
-      financialProof: 'Blocked Account (Sperrkonto) €11,904/year (~PKR 36.2 Lac) or DAAD Award Letter',
-      processingTime: '6 – 12 weeks (Embassy Islamabad / Consulate Karachi)',
-      officialUrl: 'https://diplo.de',
-      steps: [
-        'Receive German university admission letter (Zulassungsbescheid)',
-        'Open German Blocked Account (Expatrio / Fintiba) and deposit €11,904',
-        'Get Matric, Inter, and BS degrees attested by IBCC, HEC, and MOFA',
-        'Book appointment on German Embassy Consular Services Portal & submit biometrics',
-      ],
-    ),
-    VisaGuideItem(
-      country: 'United Kingdom',
-      flag: '🇬🇧',
-      visaType: 'UK Student Route Visa (Tier 4)',
-      financialProof: 'Unpaid Tuition + £1,334/mo (London) or £1,023/mo (Outside London) for 9 months held 28 days',
-      processingTime: '3 – 4 weeks (VFS Global Gerrys Pakistan)',
-      officialUrl: 'https://www.gov.uk',
-      steps: [
-        'Accept unconditional offer & pay tuition deposit to receive CAS number',
-        'Complete IOM UK Tuberculosis (TB) Test in Islamabad, Lahore, Mirpur, or Karachi',
-        'Maintain 28-day bank statement in student or parent name',
-        'Pay IHS healthcare surcharge, submit online GOV.UK form & visit VFS Gerrys',
-      ],
-    ),
-    VisaGuideItem(
-      country: 'European Union (Erasmus)',
-      flag: '🇪🇺',
-      visaType: 'National Long-Stay Study Visa (Type D)',
-      financialProof: 'EACEA Erasmus Mundus Scholarship Grant Letter (€1,400/mo) — waives personal bank balance',
-      processingTime: '3 – 6 weeks via host country embassy / VFS',
-      officialUrl: 'https://europa.eu',
-      steps: [
-        'Download signed EACEA Scholarship Award & Consortium Admission Letter',
-        'Attest academic documents from HEC & MOFA (plus Apostille if required by host EU state)',
-        'Arrange Schengen travel & health insurance (covered by Erasmus consortium)',
-        'Submit Type-D visa file at the first host country embassy in Islamabad',
-      ],
-    ),
-    VisaGuideItem(
-      country: 'China',
-      flag: '🇨🇳',
-      visaType: 'X1 Long-Term Student Visa (>180 days)',
-      financialProof: 'JW201 / JW202 Visa Form + CSC Full Scholarship Admission Notice',
-      processingTime: '1 – 2 weeks (Gerrys Visa Drop-box Pakistan)',
-      officialUrl: 'https://campuschina.org',
-      steps: [
-        'Receive original Admission Notice & JW201/JW202 form from Chinese university',
-        'Complete Foreigner Physical Examination Form at authorized hospital',
-        'Fill COVA online Chinese visa form & book Gerrys submission slot',
-        'Convert X1 visa to Residence Permit within 30 days of arriving in China',
-      ],
-    ),
-    VisaGuideItem(
-      country: 'Türkiye',
-      flag: '🇹🇷',
-      visaType: 'Turkish Student Visa (Education)',
-      financialProof: 'Türkiye Bursları Official Acceptance & Scholarship Certificate',
-      processingTime: '2 – 4 weeks (Anatolia Travel Services Pakistan)',
-      officialUrl: 'https://turkiyeburslari.gov.tr',
-      steps: [
-        'Download Türkiye Bursları Award Letter & University Acceptance Certificate',
-        'Get Matric/FSc equivalence & HEC/MOFA document verification',
-        'Submit passport, biometric photos & scholarship certificate at Anatolia Visa Center',
-        'Apply for Turkish Student Residence Permit (İkamet) upon arrival',
-      ],
-    ),
+  static const List<Map<String, String>> visaAndHecGuides = [
+    {
+      'title': 'HEC Degree & Transcript Attestation',
+      'category': 'HEC Pakistan',
+      'summary': 'Create profile on e-services.hec.gov.pk, upload Matric/Inter/BS degrees, book courier or walk-in slot, then get MOFA apostille/attestation.',
+      'url': 'https://hec.gov.pk',
+    },
+    {
+      'title': 'Germany Student Visa & Blocked Account',
+      'category': 'Germany Visa',
+      'summary': 'Requires university admission letter, €11,904 blocked account (Expatrio/Fintiba), health insurance, and German Embassy/Consulate appointment.',
+      'url': 'https://diplo.de',
+    },
+    {
+      'title': 'UK Student Route Visa (CAS & IHS)',
+      'category': 'UK Visa',
+      'summary': 'Requires Confirmation of Acceptance for Studies (CAS), 28-day bank statement showing tuition + living funds, TB test (IOM Pakistan), and IHS fee.',
+      'url': 'https://www.gov.uk',
+    },
+    {
+      'title': 'China X1/X2 Student Visa (JW201/JW202)',
+      'category': 'China Visa',
+      'summary': 'Requires Admission Notice, JW201/JW202 form from Chinese Ministry of Education, Foreigner Physical Examination Form, and Gerry’s visa center submission.',
+      'url': 'https://campuschina.org',
+    },
+    {
+      'title': 'Türkiye Student Visa & Residence Permit',
+      'category': 'Türkiye Visa',
+      'summary': 'Apply via Anatolia Visa Application Centers in Pakistan with university acceptance letter or Türkiye Bursları award letter and travel insurance.',
+      'url': 'https://www.turkiyeburslari.gov.tr/',
+    },
   ];
 
-  static const List<Map<String, dynamic>> hecChecklist = [
-    {
-      'title': '1. IBCC Equivalence & Attestation (Matric & FSc/A-Levels)',
-      'portal': 'https://ibcc.edu.pk',
-      'details': 'Verify SSC & HSSC certificates through your BISE board and get IBCC attestation before applying to HEC.',
-    },
-    {
-      'title': '2. HEC Degree & Transcript Attestation (e-Portal)',
-      'portal': 'https://hec.gov.pk',
-      'details': 'Create an account on HEC e-Services, upload CNIC + Matric/Inter + BS/MS degrees, and choose courier or urgent walk-in slot.',
-    },
-    {
-      'title': '3. HAT / USAT Test Registration (ETC HEC)',
-      'portal': 'https://etc.hec.gov.pk/',
-      'details': 'Mandatory for HEC Learning Opportunities Abroad (CSC China, Hungarian, Commonwealth scholarships). Minimum 50% score required.',
-    },
-    {
-      'title': '4. MOFA Attestation & Apostille (Ministry of Foreign Affairs)',
-      'portal': 'https://mofa.gov.pk',
-      'details': 'Required after HEC/IBCC attestation for Germany, EU Erasmus, China, and Türkiye embassy visa submissions.',
-    },
+  static const List<Map<String, String>> destinations = [
+    {'name': 'Germany', 'flag': '🇩🇪', 'unis': 'DAAD / Public', 'tag': 'Low Tuition'},
+    {'name': 'UK', 'flag': '🇬🇧', 'unis': 'Chevening', 'tag': '1-Yr Masters'},
+    {'name': 'Europe (EU)', 'flag': '🇪🇺', 'unis': 'Erasmus+', 'tag': '€1,400/mo'},
+    {'name': 'China', 'flag': '🇨🇳', 'unis': 'CSC Portal', 'tag': 'Full Grant'},
+    {'name': 'Türkiye', 'flag': '🇹🇷', 'unis': 'Bursları', 'tag': 'Full Grant'},
   ];
 
   static const List<UniversityModel> universities = [
@@ -277,7 +148,7 @@ class OfficialKnowledgeBase {
       minCgpa: '3.30',
       minIelts: '6.5',
       matchPercent: 94,
-      intake: 'Winter 2026',
+      intake: 'Winter Intake',
       topProgram: 'M.Sc. Informatics & AI',
       scholarshipAvailable: true,
     ),
@@ -293,24 +164,24 @@ class OfficialKnowledgeBase {
       minCgpa: '3.20',
       minIelts: '6.5',
       matchPercent: 92,
-      intake: 'Winter 2026',
+      intake: 'Winter Intake',
       topProgram: 'M.Sc. Data Science',
       scholarshipAvailable: true,
     ),
     UniversityModel(
       id: 'u3',
-      name: 'University College London (UCL) — GREAT UK',
-      country: 'United Kingdom',
-      city: 'London',
+      name: 'University of Manchester',
+      country: 'UK',
+      city: 'Manchester',
       flag: '🇬🇧',
-      qsRank: 9,
-      tuitionPerYear: '£34,000 (£10k GREAT Grant)',
-      pkrEquivalent: '~PKR 86 Lac after Grant',
-      minCgpa: '3.50',
-      minIelts: '7.0',
+      qsRank: 34,
+      tuitionPerYear: '£31,000 / yr',
+      pkrEquivalent: '~PKR 1.1 Cr / yr',
+      minCgpa: '3.30',
+      minIelts: '6.5',
       matchPercent: 88,
-      intake: 'Sep 2026',
-      topProgram: 'MSc Machine Learning',
+      intake: 'September Intake',
+      topProgram: 'MSc Advanced Computer Science',
       scholarshipAvailable: true,
     ),
     UniversityModel(
@@ -320,13 +191,13 @@ class OfficialKnowledgeBase {
       city: 'Beijing',
       flag: '🇨🇳',
       qsRank: 20,
-      tuitionPerYear: 'Full CSC Scholarship',
-      pkrEquivalent: 'PKR 0 (CNY 3,000 Stipend)',
-      minCgpa: '3.30',
-      minIelts: '6.5 / MOI',
+      tuitionPerYear: 'CNY 0 (CSC Covered)',
+      pkrEquivalent: 'Fully Funded via CSC',
+      minCgpa: '3.40',
+      minIelts: '6.5',
       matchPercent: 91,
-      intake: 'Sep 2026',
-      topProgram: 'Master of Advanced Computing',
+      intake: 'September Intake',
+      topProgram: 'Master in Computer Science',
       scholarshipAvailable: true,
     ),
     UniversityModel(
@@ -336,15 +207,82 @@ class OfficialKnowledgeBase {
       city: 'Ankara',
       flag: '🇹🇷',
       qsRank: 285,
-      tuitionPerYear: 'Full Türkiye Bursları',
-      pkrEquivalent: 'PKR 0 + Stipend + Dorm',
+      tuitionPerYear: 'TRY 0 (Bursları Covered)',
+      pkrEquivalent: 'Fully Funded via Bursları',
       minCgpa: '3.00',
-      minIelts: 'English Medium',
+      minIelts: '6.5 / TOEFL',
       matchPercent: 90,
-      intake: 'Sep 2026',
+      intake: 'Fall Intake',
       topProgram: 'MS Computer Engineering',
       scholarshipAvailable: true,
     ),
   ];
-}
 
+  static const List<ScholarshipModel> scholarships = [
+    ScholarshipModel(
+      id: 's1',
+      title: 'DAAD Study Scholarships (STEM & EPOS)',
+      country: 'Germany',
+      flag: '🇩🇪',
+      fundingType: 'Fully Funded',
+      monthlyStipend: '€992 / month + Travel & Insurance',
+      deadline: 'Aug – Nov (Course Dependent)',
+      minCgpa: '3.20',
+      languageReq: 'IELTS 6.5',
+      matchPercent: 95,
+      eligibilityNote: 'HEC attested 16-year BS degree required',
+    ),
+    ScholarshipModel(
+      id: 's2',
+      title: 'Erasmus Mundus Joint Masters (EMJM)',
+      country: 'European Union',
+      flag: '🇪🇺',
+      fundingType: 'Fully Funded',
+      monthlyStipend: '€1,400 / month + Full Tuition',
+      deadline: 'Oct – Feb Annually',
+      minCgpa: '3.20',
+      languageReq: 'IELTS 6.5',
+      matchPercent: 93,
+      eligibilityNote: 'Study across 2+ EU universities; apply directly to consortium',
+    ),
+    ScholarshipModel(
+      id: 's3',
+      title: 'China Government Scholarship (CSC / HEC)',
+      country: 'China',
+      flag: '🇨🇳',
+      fundingType: 'Fully Funded',
+      monthlyStipend: 'Tuition + Dorm + CNY 3,000/mo',
+      deadline: 'Early Jan (HEC Portal)',
+      minCgpa: '3.00',
+      languageReq: 'IELTS 6.0 / English Prof.',
+      matchPercent: 92,
+      eligibilityNote: 'Submit on both HEC portal (Type A) & Campuschina.org',
+    ),
+    ScholarshipModel(
+      id: 's4',
+      title: 'Türkiye Bursları Government Scholarship',
+      country: 'Türkiye',
+      flag: '🇹🇷',
+      fundingType: 'Fully Funded',
+      monthlyStipend: 'Tuition + Dorm + Flight + Stipend',
+      deadline: '20 February Annually',
+      minCgpa: '3.00',
+      languageReq: 'English / 1-Yr Turkish',
+      matchPercent: 90,
+      eligibilityNote: 'Min 70% marks for BS, 75% for MS/PhD',
+    ),
+    ScholarshipModel(
+      id: 's5',
+      title: 'Chevening UK Government Scholarship',
+      country: 'United Kingdom',
+      flag: '🇬🇧',
+      fundingType: 'Fully Funded',
+      monthlyStipend: 'Full Tuition + Living Stipend + Visa',
+      deadline: 'Early November Annually',
+      minCgpa: '3.00',
+      languageReq: '2 Yrs Work Exp',
+      matchPercent: 86,
+      eligibilityNote: 'Requires 2,800 hours work experience & 3 UK course choices',
+    ),
+  ];
+}
