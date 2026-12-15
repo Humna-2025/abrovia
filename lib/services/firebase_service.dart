@@ -2,61 +2,70 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-class StudentProfile {
+class StudentProfileData {
   final String uid;
   final String name;
   final String email;
+  final String photoUrl;
   final String degree;
   final String fieldOfStudy;
   final String cgpa;
-  final String ieltsScore;
+  final String ieltsOverall;
+  final String ieltsBreakdown;
+  final String budget;
   final List<String> preferredCountries;
   final bool onboardingCompleted;
   final bool isGuest;
 
-  const StudentProfile({
+  const StudentProfileData({
     required this.uid,
     required this.name,
     required this.email,
-    required this.degree,
-    required this.fieldOfStudy,
-    required this.cgpa,
-    required this.ieltsScore,
-    required this.preferredCountries,
-    required this.onboardingCompleted,
+    this.photoUrl = '',
+    this.degree = "Bachelor's (BS)",
+    this.fieldOfStudy = 'Computer Science',
+    this.cgpa = '3.50',
+    this.ieltsOverall = '6.5',
+    this.ieltsBreakdown = 'L:6.5 R:6.5 W:6.0 S:6.5',
+    this.budget = 'PKR 2.5M / yr',
+    this.preferredCountries = const ['Germany', 'UK'],
+    this.onboardingCompleted = false,
     this.isGuest = false,
   });
 
-  factory StudentProfile.guest() {
-    return const StudentProfile(
+  factory StudentProfileData.guest() {
+    return const StudentProfileData(
       uid: 'guest_demo',
       name: 'Guest Student',
       email: 'guest@abrovia.app',
       degree: "Master's (MS)",
-      fieldOfStudy: 'Computer Science',
-      cgpa: '3.50',
-      ieltsScore: 'IELTS 6.5',
-      preferredCountries: ['Germany', 'United Kingdom'],
+      fieldOfStudy: 'Computer Science / AI',
+      cgpa: '3.60',
+      ieltsOverall: '7.0',
+      ieltsBreakdown: 'L:7.0 R:7.0 W:6.5 S:7.0',
+      budget: 'PKR 2.5M / yr',
+      preferredCountries: ['Germany', 'UK', 'China'],
       onboardingCompleted: true,
       isGuest: true,
     );
   }
 
-  factory StudentProfile.fromMap(Map<String, dynamic> data, User user) {
-    final rawName = (data['name'] as String?)?.trim();
-    final fallbackName = (user.displayName ?? '').trim().isNotEmpty
-        ? user.displayName!.trim()
-        : (user.email?.split('@').first ?? 'Student');
-    return StudentProfile(
-      uid: user.uid,
-      name: (rawName != null && rawName.isNotEmpty) ? rawName : fallbackName,
-      email: (data['email'] as String?) ?? user.email ?? '',
-      degree: (data['degree'] as String?) ?? '',
-      fieldOfStudy: (data['fieldOfStudy'] as String?) ?? '',
-      cgpa: (data['cgpa'] as String?) ?? '',
-      ieltsScore: (data['englishTest'] as String?) ?? '',
-      preferredCountries: List<String>.from(data['preferredCountries'] ?? const []),
-      onboardingCompleted: data['onboardingCompleted'] == true,
+  factory StudentProfileData.fromMap(Map<String, dynamic> map, User? user) {
+    return StudentProfileData(
+      uid: map['uid'] ?? user?.uid ?? '',
+      name: (map['name'] as String?)?.trim().isNotEmpty == true
+          ? map['name']
+          : (user?.displayName ?? 'Student'),
+      email: map['email'] ?? user?.email ?? '',
+      photoUrl: map['photoUrl'] ?? user?.photoURL ?? '',
+      degree: map['degree'] ?? "Bachelor's (BS)",
+      fieldOfStudy: map['fieldOfStudy'] ?? 'Computer Science',
+      cgpa: map['cgpa'] ?? '',
+      ieltsOverall: map['ieltsOverall'] ?? '6.5',
+      ieltsBreakdown: map['ieltsBreakdown'] ?? '',
+      budget: map['budget'] ?? 'PKR 2.5M / yr',
+      preferredCountries: List<String>.from(map['preferredCountries'] ?? ['Germany']),
+      onboardingCompleted: map['onboardingCompleted'] == true,
       isGuest: false,
     );
   }
@@ -66,44 +75,62 @@ class FirebaseService {
   static final FirebaseAuth _auth = FirebaseAuth.instance;
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
   static bool _googleInitialized = false;
-  static bool isGuestMode = false;
+
+  static StudentProfileData activeProfile = StudentProfileData.guest();
 
   static User? get currentUser => _auth.currentUser;
 
-  static Future<UserCredential> signUp({
+  static Future<StudentProfileData> loadCurrentUserProfile() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      activeProfile = StudentProfileData.guest();
+      return activeProfile;
+    }
+
+    final doc = await _db.collection('students').doc(user.uid).get();
+    if (doc.exists && doc.data() != null) {
+      activeProfile = StudentProfileData.fromMap(doc.data()!, user);
+    } else {
+      activeProfile = StudentProfileData(
+        uid: user.uid,
+        name: user.displayName ?? 'Student',
+        email: user.email ?? '',
+        photoUrl: user.photoURL ?? '',
+        onboardingCompleted: false,
+      );
+      await _saveBaseUser(user, activeProfile.name);
+    }
+    return activeProfile;
+  }
+
+  static Future<bool> signUp({
     required String name,
     required String email,
     required String password,
   }) async {
-    isGuestMode = false;
     final cred = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password.trim(),
     );
     await cred.user?.updateDisplayName(name.trim());
-    await _db.collection('students').doc(cred.user!.uid).set({
-      'uid': cred.user!.uid,
-      'name': name.trim(),
-      'email': email.trim(),
-      'onboardingCompleted': false,
-      'createdAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    return cred;
+    await _saveBaseUser(cred.user!, name.trim());
+    await loadCurrentUserProfile();
+    return false; // Needs onboarding
   }
 
-  static Future<UserCredential> signIn({
+  static Future<bool> signIn({
     required String email,
     required String password,
   }) async {
-    isGuestMode = false;
-    return await _auth.signInWithEmailAndPassword(
+    await _auth.signInWithEmailAndPassword(
       email: email.trim(),
       password: password.trim(),
     );
+    final profile = await loadCurrentUserProfile();
+    return profile.onboardingCompleted;
   }
 
-  static Future<UserCredential?> signInWithGoogle() async {
-    isGuestMode = false;
+  static Future<bool?> signInWithGoogle() async {
     if (!_googleInitialized) {
       await GoogleSignIn.instance.initialize();
       _googleInitialized = true;
@@ -113,64 +140,31 @@ class FirebaseService {
     await GoogleSignIn.instance.authenticate();
 
     final String? idToken = googleUser.authentication.idToken;
-    if (idToken == null) {
-      throw FirebaseAuthException(
-        code: 'missing-id-token',
-        message: 'Google Sign-In did not return an ID token. Check SHA-1 in Firebase.',
-      );
-    }
-
     final AuthCredential credential = GoogleAuthProvider.credential(
       idToken: idToken,
     );
 
     final cred = await _auth.signInWithCredential(credential);
     final user = cred.user;
-    if (user != null) {
-      final docRef = _db.collection('students').doc(user.uid);
-      final snap = await docRef.get();
-      final displayName = (googleUser.displayName ?? user.displayName ?? '').trim();
-      await docRef.set({
-        'uid': user.uid,
-        'name': displayName.isNotEmpty ? displayName : (user.email?.split('@').first ?? 'Student'),
-        'email': user.email ?? googleUser.email,
-        'photoUrl': user.photoURL ?? '',
-        if (!snap.exists) 'onboardingCompleted': false,
-        'lastLogin': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-    }
-    return cred;
+    if (user == null) return null;
+
+    await _saveBaseUser(user, user.displayName ?? googleUser.displayName ?? 'Student');
+    final profile = await loadCurrentUserProfile();
+    return profile.onboardingCompleted;
   }
 
-  static Future<bool> hasCompletedOnboarding() async {
-    if (isGuestMode) return true;
-    final user = _auth.currentUser;
-    if (user == null) return false;
-    final snap = await _db.collection('students').doc(user.uid).get();
-    if (!snap.exists) return false;
-    return snap.data()?['onboardingCompleted'] == true;
+  static void enterGuestMode() {
+    activeProfile = StudentProfileData.guest();
   }
 
-  static Future<StudentProfile> getStudentProfile() async {
-    if (isGuestMode || _auth.currentUser == null) {
-      return StudentProfile.guest();
-    }
-    final user = _auth.currentUser!;
-    final snap = await _db.collection('students').doc(user.uid).get();
-    if (!snap.exists || snap.data() == null) {
-      return StudentProfile.fromMap({}, user);
-    }
-    return StudentProfile.fromMap(snap.data()!, user);
-  }
-
-  static Stream<StudentProfile> streamStudentProfile() {
-    if (isGuestMode || _auth.currentUser == null) {
-      return Stream.value(StudentProfile.guest());
-    }
-    final user = _auth.currentUser!;
-    return _db.collection('students').doc(user.uid).snapshots().map((snap) {
-      return StudentProfile.fromMap(snap.data() ?? {}, user);
-    });
+  static Future<void> _saveBaseUser(User user, String name) async {
+    await _db.collection('students').doc(user.uid).set({
+      'uid': user.uid,
+      'name': name,
+      'email': user.email ?? '',
+      'photoUrl': user.photoURL ?? '',
+      'lastLogin': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   static Future<void> saveAcademicProfile({
@@ -178,37 +172,57 @@ class FirebaseService {
     required String degree,
     required String fieldOfStudy,
     required String cgpa,
-    required String englishTest,
+    required String ieltsOverall,
+    required String ieltsBreakdown,
+    required String budget,
     required List<String> countries,
   }) async {
     final user = _auth.currentUser;
-    if (user == null) return;
-    if (fullName.trim().isNotEmpty) {
+    if (user == null) {
+      activeProfile = StudentProfileData(
+        uid: 'guest_demo',
+        name: fullName.trim().isEmpty ? 'Guest Student' : fullName.trim(),
+        email: 'guest@abrovia.app',
+        degree: degree,
+        fieldOfStudy: fieldOfStudy.trim(),
+        cgpa: cgpa.trim(),
+        ieltsOverall: ieltsOverall,
+        ieltsBreakdown: ieltsBreakdown.trim(),
+        budget: budget.trim(),
+        preferredCountries: countries,
+        onboardingCompleted: true,
+        isGuest: true,
+      );
+      return;
+    }
+
+    if (fullName.trim().isNotEmpty && fullName.trim() != user.displayName) {
       await user.updateDisplayName(fullName.trim());
     }
+
     await _db.collection('students').doc(user.uid).set({
       'uid': user.uid,
-      'name': fullName.trim().isNotEmpty
-          ? fullName.trim()
-          : (user.displayName ?? 'Student'),
+      'name': fullName.trim().isEmpty ? (user.displayName ?? 'Student') : fullName.trim(),
       'email': user.email ?? '',
       'degree': degree,
       'fieldOfStudy': fieldOfStudy.trim(),
       'cgpa': cgpa.trim(),
-      'englishTest': englishTest,
+      'ieltsOverall': ieltsOverall,
+      'ieltsBreakdown': ieltsBreakdown.trim(),
+      'budget': budget.trim(),
       'preferredCountries': countries,
       'onboardingCompleted': true,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+
+    await loadCurrentUserProfile();
   }
 
   static Future<void> signOut() async {
-    isGuestMode = false;
-    try {
-      if (_googleInitialized) {
-        await GoogleSignIn.instance.signOut();
-      }
-    } catch (_) {}
+    if (_googleInitialized) {
+      await GoogleSignIn.instance.signOut();
+    }
     await _auth.signOut();
+    activeProfile = StudentProfileData.guest();
   }
 }
