@@ -1,9 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class FirebaseService {
   static final FirebaseAuth _auth = FirebaseAuth.instance;
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
+  static bool _googleInitialized = false;
 
   static User? get currentUser => _auth.currentUser;
 
@@ -17,12 +19,7 @@ class FirebaseService {
       password: password.trim(),
     );
     await cred.user?.updateDisplayName(name.trim());
-    await _db.collection('students').doc(cred.user!.uid).set({
-      'uid': cred.user!.uid,
-      'name': name.trim(),
-      'email': email.trim(),
-      'createdAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    await _saveUserToFirestore(cred.user!, name.trim());
     return cred;
   }
 
@@ -34,6 +31,39 @@ class FirebaseService {
       email: email.trim(),
       password: password.trim(),
     );
+  }
+
+  static Future<UserCredential?> signInWithGoogle() async {
+    if (!_googleInitialized) {
+      await GoogleSignIn.instance.initialize();
+      _googleInitialized = true;
+    }
+
+    final GoogleSignInAccount googleUser =
+    await GoogleSignIn.instance.authenticate();
+
+    final String? idToken = googleUser.authentication.idToken;
+    final AuthCredential credential = GoogleAuthProvider.credential(
+      idToken: idToken,
+    );
+
+    final cred = await _auth.signInWithCredential(credential);
+    if (cred.user != null) {
+      await _saveUserToFirestore(
+        cred.user!,
+        cred.user!.displayName ?? 'Student',
+      );
+    }
+    return cred;
+  }
+
+  static Future<void> _saveUserToFirestore(User user, String name) async {
+    await _db.collection('students').doc(user.uid).set({
+      'uid': user.uid,
+      'name': name,
+      'email': user.email ?? '',
+      'lastLogin': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   static Future<void> saveAcademicProfile({
@@ -56,7 +86,9 @@ class FirebaseService {
   }
 
   static Future<void> signOut() async {
+    if (_googleInitialized) {
+      await GoogleSignIn.instance.signOut();
+    }
     await _auth.signOut();
   }
 }
-
