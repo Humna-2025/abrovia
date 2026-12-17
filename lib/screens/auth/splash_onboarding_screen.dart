@@ -1,8 +1,10 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
 import 'package:abrovia/widgets/abrovia_widgets.dart';
 import 'package:abrovia/screens/auth/login_signup_screen.dart';
 import 'package:abrovia/screens/auth/profile_setup_screen.dart';
+import 'package:abrovia/screens/home/main_navigation_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,9 +19,14 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (!mounted) return;
+      final loggedInUser = FirebaseAuth.instance.currentUser;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LoginSignupScreen()),
+        MaterialPageRoute(
+          builder: (_) => loggedInUser != null
+              ? const MainNavigationScreen()
+              : const LoginSignupScreen(),
+        ),
       );
     });
   }
