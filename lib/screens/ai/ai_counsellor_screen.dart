@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:abrovia/screens/ai/sop_generator_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
@@ -79,6 +80,7 @@ return Scaffold(
 appBar: AppBar(
 title: const Text('Abrovia AI Counsellor'),
 actions: [
+          IconButton(icon: const Icon(Icons.edit_document), tooltip: 'AI SOP Generator', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => const SopGeneratorScreen()))),
 IconButton(
 icon: const Icon(Icons.public_rounded),
 tooltip: 'Official Websites',
@@ -165,6 +167,7 @@ onPressed: () => _send(_controller.text),
 );
 }
 }
+
 
 
 
