@@ -11,12 +11,14 @@ import 'package:abrovia/screens/profile/document_vault_screen.dart';
 import 'package:abrovia/screens/ai/ai_counsellor_screen.dart';
 import 'package:abrovia/screens/applications/applications_screen.dart';
 import 'package:abrovia/screens/auth/profile_setup_screen.dart';
+import 'package:abrovia/services/notification_service.dart';
 
 class HomeDashboardScreen extends StatelessWidget {
   const HomeDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    NotificationService.checkUpcomingDeadlines();
     final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
@@ -465,26 +467,32 @@ class HomeDashboardScreen extends StatelessWidget {
   }
 }
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  @override
   Widget build(BuildContext context) {
-    final items = [
-      {
-        'title': 'DAAD & Erasmus Mundus Portals Updated',
-        'body': 'Check verified official deadlines inside Official Scholarships.',
-        'time': 'Today',
-      },
-      {
-        'title': 'HEC & MOFA Apostille Reminder',
-        'body': 'Verify your 16-year BS transcript before embassy appointments.',
-        'time': '1d ago',
-      },
-    ];
+    final items = NotificationService.appAlerts;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(
+        title: const Text('Scholarship Alerts'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Check Deadlines',
+            onPressed: () async {
+              await NotificationService.checkUpcomingDeadlines(forceNotify: true);
+              if (mounted) setState(() {});
+            },
+          ),
+        ],
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: items.length,
@@ -504,8 +512,8 @@ class NotificationsScreen extends StatelessWidget {
                 const CircleAvatar(
                   radius: 18,
                   backgroundColor: AppColors.softBlueBg,
-                  child: Icon(Icons.notifications_active_rounded,
-                      size: 18, color: AppColors.primaryBlue),
+                  child: Icon(Icons.campaign_rounded,
+                      size: 19, color: AppColors.primaryBlue),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -520,6 +528,12 @@ class NotificationsScreen extends StatelessWidget {
                           style: const TextStyle(
                               fontSize: 12.5,
                               color: AppColors.textSecondary)),
+                      const SizedBox(height: 5),
+                      Text(item['time']!,
+                          style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primaryBlue)),
                     ],
                   ),
                 ),
@@ -531,4 +545,3 @@ class NotificationsScreen extends StatelessWidget {
     );
   }
 }
-
