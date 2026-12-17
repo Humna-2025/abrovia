@@ -148,35 +148,33 @@ class _OfficialPortalsScreenState extends State<OfficialPortalsScreen> {
       'title': 'Chevening & GREAT UK Scholarships',
       'org': 'British Council & UK FCDO',
       'summary':
-          'Official UK Government 1-year Master’s scholarships covering full tuition, living allowance (£1,347+/mo), and flights.',
-      'url': 'https://chevening.org',
-    },
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.initialFilter == 2) {
-      final steps = _visaRoadmaps[_selectedCountry] ?? [];
-      final doneCount =
-          steps.where((s) => _completedSteps.contains(s['id'])).length;
-      final progress = steps.isEmpty ? 0.0 : doneCount / steps.length;
-
-      return Scaffold(
-        appBar: AppBar(title: const Text('Interactive Visa & HEC Roadmap')),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: _visaRoadmaps.keys.map((country) {
-                    final active = _selectedCountry == country;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(country),
 Use code with caution.
+'Official UK Government 1-year Master’s scholarships covering full tuition, living allowance (£1,347+/mo), and flights.',
+'url': 'https://chevening.org',
+},
+];
+@override
+Widget build(BuildContext context) {
+if (widget.initialFilter == 2) {
+final steps = _visaRoadmaps[_selectedCountry] ?? [];
+final doneCount =
+steps.where((s) => _completedSteps.contains(s['id'])).length;
+final progress = steps.isEmpty ? 0.0 : doneCount / steps.length;
+return Scaffold(
+appBar: AppBar(title: const Text('Interactive Visa & HEC Roadmap')),
+body: SafeArea(
+child: ListView(
+padding: const EdgeInsets.all(16),
+children: [
+SingleChildScrollView(
+scrollDirection: Axis.horizontal,
+child: Row(
+children: _visaRoadmaps.keys.map((country) {
+final active = selectedCountry == country;
+return Padding(
+padding: const EdgeInsets.only(right: 8),
+child: ChoiceChip(
+label: Text(country),
 selected: active,
 selectedColor: AppColors.primaryBlue,
 labelStyle: TextStyle(
@@ -184,7 +182,7 @@ color: active ? Colors.white : AppColors.textPrimary,
 fontWeight: FontWeight.w700,
 fontSize: 12.5,
 ),
-onSelected: (_) =>
+onSelected: () =>
 setState(() => _selectedCountry = country),
 ),
 );
@@ -260,7 +258,7 @@ setState(() {
 if (val == true) {
 _completedSteps.add(step['id']!);
 } else {
-completedSteps.remove(step['id']);
+_completedSteps.remove(step['id']);
 }
 });
 },
@@ -269,8 +267,7 @@ Expanded(
 child: Text(
 step['title']!,
 style: const TextStyle(
-fontSize: 13.5,
-fontWeight: FontWeight.w700),
+fontSize: 13.5, fontWeight: FontWeight.w700),
 ),
 ),
 ],
@@ -291,7 +288,7 @@ child: OutlinedButton.icon(
 onPressed: () => Navigator.push(
 context,
 MaterialPageRoute(
-builder: () => InAppBrowserScreen(
+builder: (context) => InAppBrowserScreen(
 title: step['btn']!,
 url: step['url']!,
 ),
@@ -320,10 +317,10 @@ appBar: AppBar(title: const Text('Official Scholarship Websites')),
 body: SafeArea(
 child: ListView.separated(
 padding: const EdgeInsets.all(16),
-itemCount: officialScholarships.length,
-separatorBuilder: (, __) => const SizedBox(height: 12),
-itemBuilder: (_, i) {
-final item = officialScholarships[i];
+itemCount: _officialScholarships.length,
+separatorBuilder: (context, index) => const SizedBox(height: 12),
+itemBuilder: (context, i) {
+final item = _officialScholarships[i];
 return Container(
 padding: const EdgeInsets.all(14),
 decoration: BoxDecoration(
@@ -344,8 +341,7 @@ crossAxisAlignment: CrossAxisAlignment.start,
 children: [
 Text(item['title']!,
 style: const TextStyle(
-fontSize: 14,
-fontWeight: FontWeight.w700)),
+fontSize: 14, fontWeight: FontWeight.w700)),
 Text(item['org']!,
 style: const TextStyle(
 fontSize: 11.5,
@@ -369,7 +365,7 @@ child: OutlinedButton.icon(
 onPressed: () => Navigator.push(
 context,
 MaterialPageRoute(
-builder: () => InAppBrowserScreen(
+builder: (context) => InAppBrowserScreen(
 title: item['title']!,
 url: item['url']!,
 ),
