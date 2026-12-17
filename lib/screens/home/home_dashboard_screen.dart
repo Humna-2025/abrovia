@@ -1,17 +1,19 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:abrovia/screens/explore/budget_calculator_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:abrovia/core/theme/app_theme.dart';
 import 'package:abrovia/data/mock_data.dart';
+import 'package:abrovia/models/app_models.dart';
 import 'package:abrovia/services/ai_matching_service.dart';
-import 'package:abrovia/widgets/abrovia_widgets.dart';
-import 'package:abrovia/screens/explore/detail_screens.dart';
-import 'package:abrovia/screens/explore/official_portals_screen.dart';
-import 'package:abrovia/screens/profile/document_vault_screen.dart';
-import 'package:abrovia/screens/ai/ai_counsellor_screen.dart';
-import 'package:abrovia/screens/applications/applications_screen.dart';
-import 'package:abrovia/screens/auth/profile_setup_screen.dart';
 import 'package:abrovia/services/notification_service.dart';
+import 'package:abrovia/widgets/abrovia_widgets.dart';
+import 'package:abrovia/screens/auth/profile_setup_screen.dart';
+import 'package:abrovia/screens/explore/detail_screens.dart';
+import 'package:abrovia/screens/explore/explore_screen.dart';
+import 'package:abrovia/screens/explore/official_portals_screen.dart';
+import 'package:abrovia/screens/ai/ai_counsellor_screen.dart';
+import 'package:abrovia/screens/profile/document_vault_screen.dart';
 
 class HomeDashboardScreen extends StatelessWidget {
   const HomeDashboardScreen({super.key});
@@ -22,526 +24,321 @@ class HomeDashboardScreen extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
-      body: SafeArea(
-        child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: user != null
-              ? FirebaseFirestore.instance
-                  .collection('students')
-                  .doc(user.uid)
-                  .snapshots()
-              : null,
-          builder: (context, snapshot) {
-            final data = snapshot.data?.data() ?? {};
-            final displayName = (data['name'] as String?)?.isNotEmpty == true
-                ? data['name'] as String
-                : (user?.displayName?.isNotEmpty == true
-                    ? user!.displayName!
-                    : 'Guest Student');
-            final firstName = displayName.split(' ').first;
-            final degree = (data['degree'] as String?) ?? "Master's (MS)";
-            final field =
-                (data['fieldOfStudy'] as String?) ?? 'Computer Science';
-            final cgpa = (data['cgpa'] as String?) ?? '3.60';
-            final english = (data['englishTest'] as String?) ?? 'IELTS 6.5';
-
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const AbroviaLogo(size: 36),
-                      Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const DocumentVaultScreen()),
-                            ),
-                            icon: const Icon(Icons.folder_shared_outlined,
-                                color: AppColors.textPrimary),
-                            tooltip: 'Document Vault',
-                          ),
-                          IconButton(
-                            onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const NotificationsScreen()),
-                            ),
-                            icon: const Badge(
-                              smallSize: 8,
-                              child: Icon(Icons.notifications_none_rounded,
-                                  color: AppColors.textPrimary),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.darkNavy, AppColors.primaryBlue],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Assalam-o-Alaikum, $firstName!',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '$degree • $field • CGPA $cgpa',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.85),
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white.withValues(alpha: 0.14),
-                                border: Border.all(
-                                    color: const Color(0xFF69F0AE), width: 2.5),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Text(
-                                '%',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            _statPill('18 Unis'),
-                            const SizedBox(width: 8),
-                            _statPill('6 Portals'),
-                            const SizedBox(width: 8),
-                            _statPill(english),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  const SectionHeader(title: 'Quick Services & Portals'),
-                  const SizedBox(height: 10),
-                  GridView.count(
-                    crossAxisCount: 3,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 1.02,
-                    children: [
-                      _serviceTile(
-                        context,
-                        icon: Icons.public_rounded,
-                        label: 'Official\nScholarships',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const OfficialPortalsScreen(initialFilter: 1),
-                          ),
-                        ),
-                      ),
-                      _serviceTile(
-                        context,
-                        icon: Icons.verified_user_outlined,
-                        label: 'Visa & HEC\nAttestation',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const OfficialPortalsScreen(initialFilter: 2),
-                          ),
-                        ),
-                      ),
-                      _serviceTile(
-                        context,
-                        icon: Icons.folder_copy_outlined,
-                        label: 'Document\nVault',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const DocumentVaultScreen()),
-                        ),
-                      ),
-                      _serviceTile(
-                        context,
-                        icon: Icons.support_agent_rounded,
-                        label: 'Guidance\nAssistant',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const AiCounsellorScreen()),
-                        ),
-                      ),
-                      _serviceTile(
-                        context,
-                        icon: Icons.assignment_turned_in_outlined,
-                        label: 'Deadline\nTracker',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const ApplicationsScreen()),
-                        ),
-                      ),
-                      _serviceTile(
-                        context,
-                        icon: Icons.tune_rounded,
-                        label: 'Update\nCGPA / IELTS',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const ProfileSetupScreen()),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  const SectionHeader(title: 'Popular Destinations'),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 112,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: MockData.destinations.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 10),
-                      itemBuilder: (_, index) {
-                        final d = MockData.destinations[index];
-                        return Container(
-                          width: 114,
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.borderLight),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(d['flag']!,
-                                      style: const TextStyle(fontSize: 20)),
-                                  Flexible(
-                                    child: Text(
-                                      d['unis']!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          fontSize: 10.5,
-                                          color: AppColors.textSecondary,
-                                          fontWeight: FontWeight.w600),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                d['name']!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontSize: 13, fontWeight: FontWeight.w700),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: AppColors.softBlueBg,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  d['tag']!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontSize: 10,
-                                      color: AppColors.primaryBlue,
-                                      fontWeight: FontWeight.w600),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  const SectionHeader(title: 'Recommended Universities'),
-                  const SizedBox(height: 10),
-                  ...MockData.universities.take(2).map((uni) {
-                    return GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              UniversityDetailScreen(university: uni),
-                        ),
-                      ),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.borderLight),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(uni.flag,
-                                    style: const TextStyle(fontSize: 22)),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        uni.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700),
-                                      ),
-                                      Text(
-                                        '${uni.city}, ${uni.country} • QS #${uni.qsRank}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.textSecondary),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                MatchBadge(percent: AiMatchingService.scoreUniversity(uni, cgpaStr: cgpa, englishStr: english, preferredCountries: data['preferredCountries'] as List<dynamic>?)),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    uni.topProgram,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.primaryBlue),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  uni.pkrEquivalent,
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _serviceTile(BuildContext context,
-      {required IconData icon,
-      required String label,
-      required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.borderLight),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: AppColors.softBlueBg,
-              child: Icon(icon, color: AppColors.primaryBlue, size: 19),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _statPill(String text) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
-
-  @override
-  State<NotificationsScreen> createState() => _NotificationsScreenState();
-}
-
-class _NotificationsScreenState extends State<NotificationsScreen> {
-  @override
-  Widget build(BuildContext context) {
-    final items = NotificationService.appAlerts;
-
-    return Scaffold(
       appBar: AppBar(
-        title: const Text('Scholarship Alerts'),
+        titleSpacing: 16,
+        title: const AbroviaLogo(size: 32),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Check Deadlines',
-            onPressed: () async {
-              await NotificationService.checkUpcomingDeadlines(forceNotify: true);
-              if (mounted) setState(() {});
-            },
+          IconButton(icon: const Icon(Icons.calculate_outlined), tooltip: 'PKR Budget Calculator', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => const BudgetCalculatorScreen()))),
+          IconButton(icon: const Icon(Icons.folder_outlined),
+            tooltip: 'Document Vault',
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => const DocumentVaultScreen())),
           ),
+          IconButton(
+            icon: const Icon(Icons.notifications_none_rounded),
+            tooltip: 'Scholarship Alerts',
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => const NotificationsScreen())),
+          ),
+          const SizedBox(width: 6),
         ],
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (_, i) {
-          final item = items[i];
-          return Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.borderLight),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.softBlueBg,
-                  child: Icon(Icons.campaign_rounded,
-                      size: 19, color: AppColors.primaryBlue),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item['title']!,
-                          style: const TextStyle(
-                              fontSize: 13.5, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
-                      Text(item['body']!,
-                          style: const TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.textSecondary)),
-                      const SizedBox(height: 5),
-                      Text(item['time']!,
-                          style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primaryBlue)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
+      body: SafeArea(
+        child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+          stream: user != null ? FirebaseFirestore.instance.collection('students').doc(user.uid).snapshots() : null,
+          builder: (context, snapshot) {
+            final data = snapshot.data?.data() ?? {};
+            final rawName = (data['name'] as String?)?.trim();
+            final name = (rawName != null && rawName.isNotEmpty)
+                ? rawName
+: (user?.displayName?.trim().isNotEmpty == true ? user!.displayName!.trim() : 'Student');
+final degree = (data['degree'] as String?)?.trim() ?? '';
+final field = (data['fieldOfStudy'] as String?)?.trim() ?? '';
+final cgpa = (data['cgpa'] as String?)?.trim() ?? '';
+final ieltsStatus = (data['ieltsStatus'] as String?)?.trim() ?? '';
+final english = (data['englishTest'] as String?)?.trim() ?? '';
+final countries = data['preferredCountries'] as List?;
+final completionPct = AiMatchingService.computeProfileCompletion(data);
+final displayEnglish = english.isNotEmpty ? english : (ieltsStatus.isNotEmpty ? ieltsStatus : 'Not Uploaded');
+final academicParts = [];
+if (degree.isNotEmpty) academicParts.add(degree);
+if (field.isNotEmpty) academicParts.add(field);
+academicParts.add('CGPA: ${cgpa.isNotEmpty ? cgpa : 'Not Set'}');
+academicParts.add('IELTS: $displayEnglish');
+final scoredUnis = MockData.universities.map((u) {
+final eval = AiMatchingService.evaluateUniversity(
+u,
+cgpaStr: cgpa,
+englishStr: english,
+ieltsStatus: ieltsStatus,
+degreeStr: degree,
+fieldStr: field,
+preferredCountries: countries,
+);
+return {'uni': u, 'eval': eval};
+}).toList();
+scoredUnis.sort((a, b) => (b['eval'] as MatchEvaluation).matchPercent.compareTo((a['eval'] as MatchEvaluation).matchPercent));
+final matchedCount = scoredUnis.where((item) => (item['eval'] as MatchEvaluation).matchPercent >= 50).length;
+return SingleChildScrollView(
+padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Text('Assalamualaikum $name', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+const SizedBox(height: 3),
+Text(academicParts.join(' | '), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+const SizedBox(height: 14),
+Container(
+padding: const EdgeInsets.all(16),
+decoration: BoxDecoration(
+gradient: const LinearGradient(colors: [AppColors.darkNavy, AppColors.primaryBlue], begin: Alignment.topLeft, end: Alignment.bottomRight),
+borderRadius: BorderRadius.circular(18),
+),
+child: Row(
+children: [
+Expanded(
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+const Text('Profile Completion & AI Match', style: TextStyle(color: Color(0xFFBFDBFE), fontSize: 12, fontWeight: FontWeight.w600)),
+const SizedBox(height: 4),
+Text(
+matchedCount > 0 ? '$matchedCount Matched Universities' : 'Complete profile for AI matches',
+style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w800),
+),
+const SizedBox(height: 10),
+SizedBox(
+height: 34,
+child: ElevatedButton(
+onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => const ProfileSetupScreen())),
+style: ElevatedButton.styleFrom(
+backgroundColor: Colors.white,
+foregroundColor: AppColors.primaryBlue,
+minimumSize: const Size(125, 34),
+padding: const EdgeInsets.symmetric(horizontal: 12),
+),
+child: const Text('Update Profile', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+),
+),
+],
+),
+),
+const SizedBox(width: 12),
+Container(
+width: 68,
+height: 68,
+decoration: BoxDecoration(
+shape: BoxShape.circle,
+color: Colors.white.withValues(alpha: 0.14),
+border: Border.all(color: Colors.white, width: 3),
+),
+alignment: Alignment.center,
+child: Column(
+mainAxisAlignment: MainAxisAlignment.center,
+children: [
+Text('$completionPct%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+const Text('Profile', style: TextStyle(color: Color(0xFFDBEAFE), fontSize: 9.5, fontWeight: FontWeight.w600)),
+],
+),
+),
+],
+),
+),
+const SizedBox(height: 18),
+const SectionHeader(title: 'Quick Services'),
+const SizedBox(height: 10),
+Row(
+children: [
+_quickTile(context, Icons.public_rounded, 'Official\nScholarships', () => Navigator.push(context, MaterialPageRoute(builder: (c) => const OfficialPortalsScreen(initialFilter: 1)))),
+const SizedBox(width: 10),
+_quickTile(context, Icons.verified_user_outlined, 'Visa & HEC\nAttestation', () => Navigator.push(context, MaterialPageRoute(builder: (c) => const OfficialPortalsScreen(initialFilter: 2)))),
+const SizedBox(width: 10),
+_quickTile(context, Icons.support_agent_rounded, 'AI Study\nGuide', () => Navigator.push(context, MaterialPageRoute(builder: (c) => const AiCounsellorScreen()))),
+],
+),
+const SizedBox(height: 18),
+SectionHeader(
+title: 'Study Destinations',
+),
+const SizedBox(height: 10),
+SizedBox(
+height: 98,
+child: ListView.separated(
+scrollDirection: Axis.horizontal,
+itemCount: MockData.destinations.length,
+separatorBuilder: (c, i) => const SizedBox(width: 10),
+itemBuilder: (c, i) {
+final item = MockData.destinations[i];
+final countryName = item['name']!;
+final count = MockData.universities.where((u) => u.country.toLowerCase() == countryName.toLowerCase()).length;
+return GestureDetector(
+onTap: () => Navigator.push(context, MaterialPageRoute(builder: (c) => const ExploreScreen())),
+child: Container(
+width: 112,
+padding: const EdgeInsets.all(10),
+decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.borderLight)),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+CircleAvatar(
+radius: 12,
+backgroundColor: AppColors.softBlueBg,
+child: Text(item['flag']!, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AppColors.primaryBlue)),
+),
+Container(
+padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+decoration: BoxDecoration(color: AppColors.softBlueBg, borderRadius: BorderRadius.circular(8)),
+child: Text(item['tag']!, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.primaryBlue)),
+),
+],
+),
+Text(countryName, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+Text(count > 0 ? '$count Listed' : 'Visa Guide', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+],
+),
+),
+);
+},
+),
+),
+const SizedBox(height: 18),
+SectionHeader(
+title: 'Recommended Universities',
+),
+const SizedBox(height: 10),
+...scoredUnis.take(3).map((entry) {
+final uni = entry['uni'] as UniversityModel;
+final eval = entry['eval'] as MatchEvaluation;
+return GestureDetector(
+onTap: () => Navigator.push(context, MaterialPageRoute(builder: (c) => UniversityDetailScreen(university: uni))),
+child: Container(
+margin: const EdgeInsets.only(bottom: 10),
+padding: const EdgeInsets.all(14),
+decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.borderLight)),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Row(
+children: [
+Text(uni.flag, style: const TextStyle(fontSize: 26)),
+const SizedBox(width: 10),
+Expanded(
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Text(uni.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+Text('${uni.city}, ${uni.country} | QS #${uni.qsRank}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+],
+),
+),
+MatchBadge(percent: eval.matchPercent),
+],
+),
+const SizedBox(height: 8),
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+Text(
+eval.eligibilityStatus,
+style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: eval.eligibilityStatus == 'Eligible' ? AppColors.accentGreen : AppColors.primaryBlue),
+),
+Text('Min CGPA ${uni.minCgpa} | IELTS ${uni.minIelts}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+],
+),
+],
+),
+),
+);
+}),
+],
+),
+);
+},
+),
+),
+);
 }
+Widget _quickTile(BuildContext context, IconData icon, String title, VoidCallback onTap) {
+return Expanded(
+child: InkWell(
+onTap: onTap,
+borderRadius: BorderRadius.circular(14),
+child: Container(
+padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.borderLight)),
+child: Column(
+mainAxisAlignment: MainAxisAlignment.center,
+children: [
+CircleAvatar(radius: 18, backgroundColor: AppColors.softBlueBg, child: Icon(icon, size: 19, color: AppColors.primaryBlue)),
+const SizedBox(height: 8),
+Text(title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+],
+),
+),
+),
+);
+}
+}
+class NotificationsScreen extends StatefulWidget {
+const NotificationsScreen({super.key});
+@override
+State createState() => _NotificationsScreenState();
+}
+class _NotificationsScreenState extends State {
+@override
+Widget build(BuildContext context) {
+final items = NotificationService.appAlerts;
+return Scaffold(
+appBar: AppBar(
+title: const Text('Scholarship Alerts'),
+actions: [
+IconButton(
+icon: const Icon(Icons.refresh_rounded),
+tooltip: 'Check Deadlines',
+onPressed: () async {
+await NotificationService.checkUpcomingDeadlines(forceNotify: true);
+if (mounted) setState(() {});
+},
+),
+],
+),
+body: ListView.separated(
+padding: const EdgeInsets.all(16),
+itemCount: items.length,
+separatorBuilder: (c, i) => const SizedBox(height: 10),
+itemBuilder: (c, i) {
+final item = items[i];
+return Container(
+padding: const EdgeInsets.all(14),
+decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.borderLight)),
+child: Row(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+const CircleAvatar(radius: 18, backgroundColor: AppColors.softBlueBg, child: Icon(Icons.campaign_rounded, size: 19, color: AppColors.primaryBlue)),
+const SizedBox(width: 12),
+Expanded(
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Text(item['title']!, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+const SizedBox(height: 4),
+Text(item['body']!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+const SizedBox(height: 5),
+Text(item['time']!, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryBlue)),
+],
+),
+),
+],
+),
+);
+},
+),
+);
+}
+}
+
+
+
+
