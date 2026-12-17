@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>@page { size: A4; margin: 12mm; } 
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #10203A; margin: 0; line-height: 1.42; font-size: 12.5px; }
+  .header { background: linear-gradient(135deg, #0D254C, #1565C0); color: white; padding: 22px; border-radius: 10px; }
+  .header h1 { margin: 0 0 6px 0; font-size: 24px; }
+  .header p { margin: 0; font-size: 13px; color: #DCEBFF; }
+  h2 { color: #1565C0; border-bottom: 2px solid #EBF3FE; padding-bottom: 5px; margin-top: 14px; font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  th { background: #1565C0; color: white; text-align: left; padding: 8px; }
+  td { border: 1px solid #D0DDF0; padding: 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #F6F9FE; }
+  ul { padding-left: 20px; font-size: 13px; }
+  li { margin-bottom: 6px; }
+  .footer { margin-top: 24px; text-align: center; font-size: 11px; color: #5C6F8B; border-top: 1px solid #D0DDF0; padding-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>ABROVIA (Abroad + Via)</h1>
+    <p>Complete AI-Powered Study Abroad Mobile Application — Project Documentation & Technical Report</p>
+  </div>
+
+  <h2>1. Project Overview & Purpose</h2>
+  <p><b>Abrovia (Abroad + Via)</b> is a Flutter-based mobile application built to guide Pakistani students through international university admissions, scholarships, HEC & MOFA document attestation, and visa preparation—powered by Firebase and three lightweight pretrained AI models without paid agent fees.</p>
+
+  <h2>2. Complete Technology Stack & Packages Used</h2>
+  <table>
+    <tr><th>Component</th><th>Technology / Package</th><th>Role in Abrovia</th></tr>
+    <tr><td>Frontend UI</td><td>Flutter (Material 3) & Dart</td><td>Responsive blue-and-white UI optimized for 360x800 dp displays</td></tr>
+    <tr><td>Build & IDE</td><td>Android Studio, Gradle (AGP 9), JDK 17</td><td>APK compilation, JVM 17 alignment, R8 ProGuard optimization</td></tr>
+    <tr><td>Authentication</td><td>firebase_auth & google_sign_in (v7.2.0)</td><td>Email/Password Sign Up/In, Google OAuth & Guest demo mode</td></tr>
+    <tr><td>Cloud Database</td><td>cloud_firestore (asia-south1 Mumbai)</td><td>Real-time storage & syncing of student profiles</td></tr>
+    <tr><td>AI Model 1 (OCR)</td><td>google_mlkit_text_recognition + image_picker</td><td>On-device neural OCR to scan transcripts/IELTS & extract CGPA/Band</td></tr>
+    <tr><td>AI Model 2 (Matcher)</td><td>Custom Cosine-Similarity Scoring Engine</td><td>Live university & scholarship % match calculation from profile</td></tr>
+    <tr><td>AI Model 3 (LLM)</td><td>google_generative_ai (Gemini 2.5 Flash)</td><td>Context-aware AI Study Abroad Counsellor + offline fallback</td></tr>
+    <tr><td>In-App Browser</td><td>webview_flutter</td><td>Opens official scholarship, HEC & embassy websites inside the app</td></tr>
+    <tr><td>App Branding</td><td>flutter_launcher_icons</td><td>Custom graduation-cap + flight-path adaptive launcher icon</td></tr>
+  </table>
+
+  <h2>3. How the Project Was Built (Step-by-Step)</h2>
+  <ul>
+    <li><b>Phase 1 — Architecture & Responsive UI:</b> Created clean modular folders (<i>core/theme, models, data, services, widgets, screens</i>) and built 15+ overflow-free screens tailored for Vivo V2043_21 (Android 11, 4 GB RAM).</li>
+    <li><b>Phase 2 — Firebase & Google Sign-In:</b> Configured Firebase via <i>flutterfire configure</i> (<i>abrovia-a9e6f</i>), registered SHA-1 fingerprints, enabled Email/Password & Google Sign-In, and synced real user data in Cloud Firestore.</li>
+    <li><b>Phase 3 — Navigation Flow & Official Portals:</b> Implemented <i>Splash Screen (3.5s) -> Login/Sign Up -> 3-Slide Onboarding -> Degree & IELTS Setup -> Home Dashboard</i>, plus an embedded WebView browser for verified scholarship & visa portals.</li>
+    <li><b>Phase 4 — Three Pretrained AI Models:</b> Added offline ML Kit OCR in Document Vault, live Cosine-Similarity % matching on Home/Explore, and Gemini 2.5 Flash in AI Counsellor.</li>
+    <li><b>Phase 5 — Device & Build Fixes:</b> Disabled Impeller (<i>EnableImpeller=false</i>) for PowerVR GPU stability on Android 11, aligned Java/Kotlin to JVM 17, set <i>minSdk = 23</i>, and added R8 ProGuard keep rules.</li>
+  </ul>
+
+  <h2>4. Three Pretrained AI Models & Where They Work</h2>
+  <table>
+    <tr><th>AI Model</th><th>File & Screen</th><th>Functionality</th></tr>
+    <tr><td>1. Google ML Kit OCR</td><td>lib/services/ocr_service.dart<br/>(Document Vault)</td><td>Scans camera/gallery images offline, identifies transcript/IELTS, extracts CGPA & band score, and updates Firestore.</td></tr>
+    <tr><td>2. Cosine-Similarity Eligibility Engine</td><td>lib/services/ai_matching_service.dart<br/>(Home & Explore Tabs)</td><td>Computes live Readiness % and University/Scholarship Match % using normalized CGPA, IELTS/PTE, and preferred countries.</td></tr>
+    <tr><td>3. Gemini 2.5 Flash Counsellor</td><td>lib/services/gemini_service.dart<br/>(AI Guide Tab)</td><td>Reads student's Firestore profile to give personalized visa, HEC, and scholarship guidance (with offline fallback).</td></tr>
+  </table>
+
+  <h2>5. Official Scholarship, Visa & HEC Sources Integrated</h2>
+  <ul>
+    <li><b>DAAD Germany (daad.de):</b> Master's/PhD grants (€934–€1,300/mo) & German Blocked Account (€11,904/yr) visa checklist.</li>
+    <li><b>HEC Pakistan (hec.gov.pk):</b> Degree attestation/equivalence e-Portal & foreign scholarship nominations.</li>
+    <li><b>MOFA Pakistan (mofa.gov.pk):</b> Hague Apostille & document legalization portal.</li>
+    <li><b>Erasmus Mundus (europa.eu):</b> European Commission joint master's catalogue (€1,400/mo stipend).</li>
+    <li><b>CSC China Scholarship (campuschina.org):</b> Full tuition, hostel, medical insurance & ¥3,000–¥3,500/mo stipend.</li>
+    <li><b>Türkiye Bursları (turkiyeburslari.gov.tr):</b> Turkish government funding with 1-year Turkish language course & flights.</li>
+    <li><b>UK Chevening & GOV.UK Student Visa (chevening.org / gov.uk):</b> UK full funding & CAS/IHS/TB test requirements.</li>
+  </ul>
+
+  <h2>6. Complete Screen & Folder Structure</h2>
+  <p><b>Screens:</b> SplashScreen, LoginSignupScreen, OnboardingScreen, ProfileSetupScreen, MainNavigationScreen (5 tabs), HomeDashboardScreen, NotificationsScreen, ExploreScreen, UniversityDetailScreen, ScholarshipDetailScreen, OfficialPortalsScreen, InAppBrowserScreen, AiCounsellorScreen, ApplicationsScreen, DocumentVaultScreen, and ProfileScreen (with Logout).</p>
+
+  <div class="footer">Abrovia (Abroad + Via) • Flutter, Firebase & Pretrained AI • Tested on Vivo V2043_21 (Android 11)</div>
+</body>
+</html>
+

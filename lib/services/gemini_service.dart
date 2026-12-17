@@ -1,8 +1,8 @@
 ﻿import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:abrovia/core/secrets.dart';
 
 class GeminiService {
-  // Paste your free Gemini API key from https://google.com
-  static const String _apiKey = 'YOUR_GEMINI_API_KEY';
+  static const String _apiKey = geminiApiKey;
 
   static bool get hasValidKey =>
       _apiKey.isNotEmpty && _apiKey != 'YOUR_GEMINI_API_KEY';
