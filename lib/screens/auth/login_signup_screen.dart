@@ -217,7 +217,7 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
               const SizedBox(height: 10),
               Center(
                 child: TextButton(
-                  onPressed: _goToOnboardingAndSetup,
+                  onPressed: () async { await FirebaseService.signOut(); if (!mounted) return; _goToOnboardingAndSetup(); },
                   child: const Text(
                     'Continue as Guest',
                     style: TextStyle(
@@ -259,3 +259,4 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
     );
   }
 }
+
