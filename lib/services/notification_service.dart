@@ -44,7 +44,7 @@ class NotificationService {
   static Future<void> init() async {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const settings = InitializationSettings(android: androidInit);
-    await _plugin.initialize(settings);
+    await _plugin.initialize(settings: settings);
 
     final androidImpl = _plugin
         .resolvePlatformSpecificImplementation<
@@ -68,7 +68,7 @@ class NotificationService {
         final body =
             'Last date: ${deadline.day}/${deadline.month}/${deadline.year} • Apply via ${item['portal']}.';
         await showNotification(title: title, body: body, tag: 'Deadline Alert');
-        if (!forceNotify) break; // Avoid spamming multiple popups at launch
+        if (!forceNotify) break;
       }
     }
   }
@@ -119,10 +119,10 @@ class NotificationService {
     const details = NotificationDetails(android: androidDetails);
 
     await _plugin.show(
-      title.hashCode,
-      title,
-      body,
-      details,
+      id: title.hashCode,
+      title: title,
+      body: body,
+      notificationDetails: details,
     );
   }
 }
