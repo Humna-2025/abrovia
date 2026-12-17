@@ -1,4 +1,4 @@
-class UniversityModel {
+﻿class UniversityModel {
   final String id;
   final String name;
   final String country;
@@ -6,12 +6,24 @@ class UniversityModel {
   final String flag;
   final int qsRank;
   final String tuitionPerYear;
+  final int annualTuitionEur;
+  final int annualLivingEur;
   final String pkrEquivalent;
+  final double minCgpaVal;
   final String minCgpa;
+  final double minIeltsVal;
   final String minIelts;
   final int matchPercent;
   final String intake;
+  final String deadline;
   final String topProgram;
+  final String degreeLevel;
+  final String officialUrl;
+  final String applicationPortalUrl;
+  final String availableScholarship;
+  final int scholarshipCoverageEur;
+  final String scholarshipCoverageNote;
+  final List<String> requiredDocs;
   final bool scholarshipAvailable;
 
   const UniversityModel({
@@ -22,12 +34,24 @@ class UniversityModel {
     required this.flag,
     required this.qsRank,
     required this.tuitionPerYear,
+    required this.annualTuitionEur,
+    required this.annualLivingEur,
     required this.pkrEquivalent,
+    required this.minCgpaVal,
     required this.minCgpa,
+    required this.minIeltsVal,
     required this.minIelts,
     required this.matchPercent,
     required this.intake,
+    required this.deadline,
     required this.topProgram,
+    required this.degreeLevel,
+    required this.officialUrl,
+    required this.applicationPortalUrl,
+    required this.availableScholarship,
+    required this.scholarshipCoverageEur,
+    required this.scholarshipCoverageNote,
+    required this.requiredDocs,
     required this.scholarshipAvailable,
   });
 }
@@ -40,10 +64,14 @@ class ScholarshipModel {
   final String fundingType;
   final String monthlyStipend;
   final String deadline;
+  final double minCgpaVal;
   final String minCgpa;
+  final double minIeltsVal;
   final String languageReq;
+  final String degreeLevels;
   final int matchPercent;
   final String eligibilityNote;
+  final String officialUrl;
 
   const ScholarshipModel({
     required this.id,
@@ -53,10 +81,14 @@ class ScholarshipModel {
     required this.fundingType,
     required this.monthlyStipend,
     required this.deadline,
+    required this.minCgpaVal,
+    required this.minIeltsVal,
     required this.minCgpa,
     required this.languageReq,
+    required this.degreeLevels,
     required this.matchPercent,
     required this.eligibilityNote,
+    required this.officialUrl,
   });
 }
 
@@ -87,7 +119,7 @@ class ApplicationItem {
 class DocumentItem {
   final String title;
   final String subtitle;
-  final String status; // Verified, Uploaded, Pending
+  final String status;
   final String date;
 
   const DocumentItem({
@@ -97,4 +129,3 @@ class DocumentItem {
     required this.date,
   });
 }
-
