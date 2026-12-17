@@ -36,12 +36,12 @@ class _OfficialPortalsScreenState extends State<OfficialPortalsScreen> {
   };
 
   static const _scholarships = [
-    {'f': 'DE', 't': 'DAAD Germany Scholarship Database', 'o': 'German Academic Exchange Service', 's': 'Fully funded Masters/PhD grants (EUR 934-1,300/mo + insurance + flights). Requires HEC degree & IELTS 6.5.', 'u': 'https://daad.de'},
-    {'f': 'PK', 't': 'HEC Pakistan Foreign Scholarships', 'o': 'Higher Education Commission Pakistan', 's': 'Official nominating body for Stipendium Hungaricum, Commonwealth & CSC China scholarships.', 'u': 'https://hec.gov.pk'},
-    {'f': 'EU', 't': 'Erasmus Mundus Joint Masters (EMJM)', 'o': 'European Commission (EACEA)', 's': 'Study across 2-3 European universities with EUR 1,400/month stipend & full tuition waiver.', 'u': 'https://europa.eu'},
-    {'f': 'CN', 't': 'CSC China Government Scholarship', 'o': 'China Scholarship Council', 's': 'Covers 100% tuition, dorm, medical insurance & CNY 3,000-3,500/month stipend.', 'u': 'https://campuschina.org'},
-    {'f': 'TR', 't': 'Turkiye Burslari (Turkish Gov)', 'o': 'Presidency for Turks Abroad (YTB)', 's': 'Includes 1-yr Turkish course, dorm, flights, health insurance & monthly stipend.', 'u': 'https://turkiyeburslari.gov.tr'},
-    {'f': 'UK', 't': 'Chevening & GREAT UK Scholarships', 'o': 'British Council & UK FCDO', 's': 'Full UK 1-year Masters tuition, living allowance (GBP 1,347+/mo) & return airfare.', 'u': 'https://chevening.org'},
+    {'f': '🇩🇪', 't': 'DAAD Germany Scholarship Database', 'o': 'German Academic Exchange Service', 's': 'Fully funded Masters/PhD grants (EUR 934-1,300/mo + insurance + flights). Requires HEC degree & IELTS 6.5.', 'u': 'https://daad.de'},
+    {'f': '🇵🇰', 't': 'HEC Pakistan Foreign Scholarships', 'o': 'Higher Education Commission Pakistan', 's': 'Official nominating body for Stipendium Hungaricum, Commonwealth & CSC China scholarships.', 'u': 'https://hec.gov.pk'},
+    {'f': '🇪🇺', 't': 'Erasmus Mundus Joint Masters (EMJM)', 'o': 'European Commission (EACEA)', 's': 'Study across 2-3 European universities with EUR 1,400/month stipend & full tuition waiver.', 'u': 'https://europa.eu'},
+    {'f': '🇨🇳', 't': 'CSC China Government Scholarship', 'o': 'China Scholarship Council', 's': 'Covers 100% tuition, dorm, medical insurance & CNY 3,000-3,500/month stipend.', 'u': 'https://campuschina.org'},
+    {'f': '🇹🇷', 't': 'Turkiye Burslari (Turkish Gov)', 'o': 'Presidency for Turks Abroad (YTB)', 's': 'Includes 1-yr Turkish course, dorm, flights, health insurance & monthly stipend.', 'u': 'https://turkiyeburslari.gov.tr'},
+    {'f': '🇬🇧', 't': 'Chevening & GREAT UK Scholarships', 'o': 'British Council & UK FCDO', 's': 'Full UK 1-year Masters tuition, living allowance (GBP 1,347+/mo) & return airfare.', 'u': 'https://chevening.org'},
   ];
 
   @override
@@ -128,7 +128,7 @@ class _OfficialPortalsScreenState extends State<OfficialPortalsScreen> {
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.borderLight)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  CircleAvatar(radius: 16, backgroundColor: AppColors.softBlueBg, child: Text(item['f']!, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primaryBlue))),
+                  Text(item['f']!, style: const TextStyle(fontSize: 24)),
                   const SizedBox(width: 10),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(item['t']!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
@@ -151,3 +151,4 @@ label: const Text('Open Official Website In-App', style: TextStyle(fontSize: 12.
 );
 }
 }
+
