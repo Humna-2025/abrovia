@@ -22,7 +22,7 @@ class OcrService {
   static Future<OcrScanResult?> pickAndScan({required bool fromCamera}) async {
     final XFile? file = await _picker.pickImage(
       source: fromCamera ? ImageSource.camera : ImageSource.gallery,
-      imageQuality: 85,
+      imageQuality: 90,
     );
     if (file == null) return null;
 
@@ -38,25 +38,36 @@ class OcrService {
       String docType = 'Academic Document';
       if (lower.contains('ielts') || lower.contains('band')) {
         docType = 'IELTS Test Report Form';
-      } else if (lower.contains('transcript') || lower.contains('cgpa') || lower.contains('semester')) {
+      } else if (lower.contains('transcript') ||
+          lower.contains('cgpa') ||
+          lower.contains('semester')) {
         docType = 'University Transcript / Degree';
-      } else if (lower.contains('passport') || lower.contains('pakistan')) {
+      } else if (lower.contains('passport')) {
         docType = 'Pakistani Passport';
       }
 
-      final cgpaMatch = RegExp(
-        r'(?:cgpa|gpa)[^\d]{0,12}([0-4]\.\d{1,2})',
+      // Match CGPA across same line or next line (e.g. "CGPA:\n2.20" or "CGPA: 2.20 / 4.00")
+      String? extractedCgpa;
+      final labeledCgpa = RegExp(
+        r'(?:cgpa|gpa)[\s:\-/\r\n]*([0-4]\.\d{1,2})',
         caseSensitive: false,
       ).firstMatch(text);
+      if (labeledCgpa != null) {
+        extractedCgpa = labeledCgpa.group(1);
+      } else if (docType == 'University Transcript / Degree') {
+        final standaloneDecimal =
+            RegExp(r'\b([0-3]\.\d{2}|4\.00)\b').firstMatch(text);
+        extractedCgpa = standaloneDecimal?.group(1);
+      }
 
       final ieltsMatch = RegExp(
-        r'(?:overall|band)[^\d]{0,15}([4-9](?:\.0|\.5)?)',
+        r'(?:overall|band|ielts)[\s:\-/\r\n]*([4-9](?:\.0|\.5)?)',
         caseSensitive: false,
       ).firstMatch(text);
 
       return OcrScanResult(
         rawText: text,
-        detectedCgpa: cgpaMatch?.group(1),
+        detectedCgpa: extractedCgpa,
         detectedIelts: ieltsMatch?.group(1),
         documentType: docType,
       );
