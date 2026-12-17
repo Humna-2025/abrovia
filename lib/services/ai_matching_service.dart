@@ -1,6 +1,24 @@
 ﻿import 'dart:math';
 import 'package:abrovia/models/app_models.dart';
 
+class MatchEvaluation {
+  final int matchPercent;
+  final String eligibilityStatus;
+  final int estimatedTotalEur;
+  final int maxScholarshipEur;
+  final int remainingContributionEur;
+  final String scholarshipProbability;
+
+  const MatchEvaluation({
+    required this.matchPercent,
+    required this.eligibilityStatus,
+    required this.estimatedTotalEur,
+    required this.maxScholarshipEur,
+    required this.remainingContributionEur,
+    required this.scholarshipProbability,
+  });
+}
+
 class AiMatchingService {
   static double? parseCgpaOrNull(String? raw) {
     if (raw == null || raw.trim().isEmpty) return null;
@@ -16,7 +34,9 @@ class AiMatchingService {
     }
     if (raw == null || raw.trim().isEmpty) return null;
     final lower = raw.toLowerCase();
-    if (lower.contains('not taken') || lower.contains('planning')) return null;
+    if (lower.contains('not taken') || lower.contains('not uploaded') || lower.contains('planning')) {
+      return null;
+    }
     if (lower.contains('moi')) return 6.5;
     if (lower.contains('pte')) {
       final pte = int.tryParse(RegExp(r'(\d{2})').firstMatch(raw)?.group(1) ?? '');
@@ -42,27 +62,105 @@ class AiMatchingService {
     return ((filled / totalFields) * 100).round();
   }
 
-  static int computeOverallReadiness({
+  static MatchEvaluation evaluateUniversity(
+    UniversityModel uni, {
     required String? cgpaStr,
     required String? englishStr,
     String? ieltsStatus,
-    List<dynamic>? countries,
+    String? degreeStr,
+    String? fieldStr,
+    List<dynamic>? preferredCountries,
   }) {
-    final cgpa = parseCgpaOrNull(cgpaStr);
-    final ielts = parseIeltsOrNull(englishStr, ieltsStatus: ieltsStatus);
-    if (cgpa == null && ielts == null) return 0;
+    final studentCgpa = parseCgpaOrNull(cgpaStr);
+    final studentIelts = parseIeltsOrNull(englishStr, ieltsStatus: ieltsStatus);
+    final totalEur = uni.annualTuitionEur + uni.annualLivingEur;
+    final maxSchEur = uni.scholarshipAvailable ? uni.scholarshipCoverageEur : 0;
+    final remainingWithGrant = max(0, totalEur - maxSchEur);
 
-    double score = 0.0;
-    if (cgpa != null) {
-      score += ((cgpa.clamp(2.0, 4.0) - 2.0) / 2.0) * 52.0;
+    if (studentCgpa == null && studentIelts == null) {
+      return MatchEvaluation(
+        matchPercent: 0,
+        eligibilityStatus: 'Incomplete Profile (Enter CGPA/IELTS)',
+        estimatedTotalEur: totalEur,
+        maxScholarshipEur: maxSchEur,
+        remainingContributionEur: remainingWithGrant,
+        scholarshipProbability: 'Unknown (Profile Missing)',
+      );
     }
-    if (ielts != null) {
-      score += ((ielts.clamp(5.0, 9.0) - 5.0) / 4.0) * 42.0;
+
+    final prefMatch = (preferredCountries != null &&
+            preferredCountries.any((c) => c.toString().toLowerCase() == uni.country.toLowerCase()))
+        ? 1.0
+        : 0.6;
+    final degreeMatch = (degreeStr != null &&
+            degreeStr.isNotEmpty &&
+            uni.degreeLevel.toLowerCase().contains(degreeStr.toLowerCase().split(' ').first))
+        ? 1.0
+        : 0.8;
+
+    final effCgpa = studentCgpa ?? 0.0;
+    final effIelts = studentIelts ?? 0.0;
+
+    final vStudent = [effCgpa / 4.0, effIelts / 9.0, prefMatch, degreeMatch];
+    final vUni = [uni.minCgpaVal / 4.0, uni.minIeltsVal / 9.0, 1.0, 1.0];
+
+    final dot = vStudent[0] * vUni[0] + vStudent[1] * vUni[1] + vStudent[2] * vUni[2] + vStudent[3] * vUni[3];
+    final magA = sqrt(vStudent[0] * vStudent[0] + vStudent[1] * vStudent[1] + vStudent[2] * vStudent[2] + vStudent[3] * vStudent[3]);
+    final magB = sqrt(vUni[0] * vUni[0] + vUni[1] * vUni[1] + vUni[2] * vUni[2] + vUni[3] * vUni[3]);
+    final cosine = (magA > 0 && magB > 0) ? (dot / (magA * magB)) : 0.0;
+
+    double penalty = 0;
+    bool meetsCgpa = false;
+    bool meetsIelts = false;
+
+    if (studentCgpa == null) {
+      penalty += 22;
+    } else if (studentCgpa >= uni.minCgpaVal) {
+      meetsCgpa = true;
+    } else {
+      penalty += (uni.minCgpaVal - studentCgpa) * 28;
     }
-    if (countries != null && countries.isNotEmpty) {
-      score += 6.0;
+
+    if (studentIelts == null) {
+      penalty += 16;
+    } else if (studentIelts >= uni.minIeltsVal) {
+      meetsIelts = true;
+    } else {
+      penalty += (uni.minIeltsVal - studentIelts) * 16;
     }
-    return score.round().clamp(0, 99);
+
+    final pct = ((cosine * 98) - penalty).round().clamp(15, 98);
+
+    String status;
+    if (meetsCgpa && meetsIelts) {
+      status = 'Eligible';
+    } else if (meetsCgpa && studentIelts == null) {
+      status = 'Conditional (IELTS Pending)';
+    } else if (studentCgpa != null && studentCgpa >= uni.minCgpaVal - 0.15) {
+      status = 'Borderline / Conditional';
+    } else {
+      status = 'Below Min Requirement';
+    }
+
+    String schProb;
+    if (!uni.scholarshipAvailable) {
+      schProb = 'No Major Grant Listed';
+    } else if (meetsCgpa && meetsIelts && (studentCgpa ?? 0) >= 3.45) {
+      schProb = 'Competitive (Strong Profile)';
+    } else if (meetsCgpa) {
+      schProb = 'Moderate (Needs Strong SOP)';
+    } else {
+      schProb = 'Low (Below Grant Cutoff)';
+    }
+
+    return MatchEvaluation(
+      matchPercent: pct,
+      eligibilityStatus: status,
+      estimatedTotalEur: totalEur,
+      maxScholarshipEur: maxSchEur,
+      remainingContributionEur: remainingWithGrant,
+      scholarshipProbability: schProb,
+    );
   }
 
   static int scoreUniversity(
@@ -70,44 +168,17 @@ class AiMatchingService {
     required String? cgpaStr,
     required String? englishStr,
     String? ieltsStatus,
+    String? degreeStr,
     List<dynamic>? preferredCountries,
   }) {
-    final studentCgpa = parseCgpaOrNull(cgpaStr);
-    final reqCgpa = parseCgpaOrNull(uni.minCgpa) ?? 3.0;
-    final studentIelts = parseIeltsOrNull(englishStr, ieltsStatus: ieltsStatus);
-    final reqIelts = parseIeltsOrNull(uni.minIelts) ?? 6.5;
-
-    if (studentCgpa == null && studentIelts == null) return 0;
-
-    final prefMatch = (preferredCountries != null &&
-            preferredCountries.any((c) => c.toString().toLowerCase() == uni.country.toLowerCase()))
-        ? 1.0
-        : 0.55;
-
-    final effectiveCgpa = studentCgpa ?? 0.0;
-    final effectiveIelts = studentIelts ?? 0.0;
-
-    final vStudent = [effectiveCgpa / 4.0, effectiveIelts / 9.0, prefMatch];
-    final vUni = [reqCgpa / 4.0, reqIelts / 9.0, 1.0];
-
-    final dot = vStudent[0] * vUni[0] + vStudent[1] * vUni[1] + vStudent[2] * vUni[2];
-    final magA = sqrt(vStudent[0] * vStudent[0] + vStudent[1] * vStudent[1] + vStudent[2] * vStudent[2]);
-    final magB = sqrt(vUni[0] * vUni[0] + vUni[1] * vUni[1] + vUni[2] * vUni[2]);
-    final cosine = (magA > 0 && magB > 0) ? (dot / (magA * magB)) : 0.0;
-
-    double penalty = 0;
-    if (studentCgpa == null) {
-      penalty += 22;
-    } else if (studentCgpa < reqCgpa) {
-      penalty += (reqCgpa - studentCgpa) * 22;
-    }
-    if (studentIelts == null) {
-      penalty += 18;
-    } else if (studentIelts < reqIelts) {
-      penalty += (reqIelts - studentIelts) * 14;
-    }
-
-    return ((cosine * 98) - penalty).round().clamp(15, 98);
+    return evaluateUniversity(
+      uni,
+      cgpaStr: cgpaStr,
+      englishStr: englishStr,
+      ieltsStatus: ieltsStatus,
+      degreeStr: degreeStr,
+      preferredCountries: preferredCountries,
+    ).matchPercent;
   }
 
   static int scoreScholarship(
@@ -118,23 +189,22 @@ class AiMatchingService {
     List<dynamic>? preferredCountries,
   }) {
     final studentCgpa = parseCgpaOrNull(cgpaStr);
-    final reqCgpa = parseCgpaOrNull(sch.minCgpa) ?? 3.0;
     final studentIelts = parseIeltsOrNull(englishStr, ieltsStatus: ieltsStatus);
 
     if (studentCgpa == null && studentIelts == null) return 0;
 
     double score = 60.0;
     if (studentCgpa != null) {
-      if (studentCgpa >= reqCgpa) {
-        score += min(18.0, (studentCgpa - reqCgpa) * 20.0 + 8.0);
+      if (studentCgpa >= sch.minCgpaVal) {
+        score += min(20.0, (studentCgpa - sch.minCgpaVal) * 22.0 + 8.0);
       } else {
-        score -= (reqCgpa - studentCgpa) * 24.0;
+        score -= (sch.minCgpaVal - studentCgpa) * 26.0;
       }
     } else {
-      score -= 15.0;
+      score -= 18.0;
     }
 
-    if (studentIelts != null && studentIelts >= 6.5) {
+    if (studentIelts != null && studentIelts >= sch.minIeltsVal) {
       score += 10.0;
     } else if (studentIelts == null) {
       score -= 12.0;
