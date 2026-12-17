@@ -3,7 +3,7 @@ import 'package:abrovia/core/theme/app_theme.dart';
 import 'package:abrovia/widgets/in_app_browser_screen.dart';
 
 class OfficialPortalsScreen extends StatefulWidget {
-  final int initialFilter; // 0 = All, 1 = Scholarships, 2 = Interactive Visa & HEC
+  final int initialFilter;
   const OfficialPortalsScreen({super.key, this.initialFilter = 0});
 
   @override
@@ -176,59 +176,59 @@ class _OfficialPortalsScreenState extends State<OfficialPortalsScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
                         label: Text(country),
-                        selected: active,
-                        selectedColor: AppColors.primaryBlue,
-                        labelStyle: TextStyle(
-                          color: active ? Colors.white : AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
-                        ),
-                        onSelected: (_) =>
-                            setState(() => _selectedCountry = country),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.softBlueBg,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '$_selectedCountry Visa Readiness',
-                          style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.darkNavy),
-                        ),
-                        Text(
-                          '${(progress * 100).round()}% ($doneCount/${steps.length})',
-                          style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primaryBlue),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 8,
-                        backgroundColor: Colors.white,
-                        color: AppColors.accentGreen,
-                      ),
 Use code with caution.
+selected: active,
+selectedColor: AppColors.primaryBlue,
+labelStyle: TextStyle(
+color: active ? Colors.white : AppColors.textPrimary,
+fontWeight: FontWeight.w700,
+fontSize: 12.5,
+),
+onSelected: (_) =>
+setState(() => _selectedCountry = country),
+),
+);
+}).toList(),
+),
+),
+const SizedBox(height: 12),
+Container(
+padding: const EdgeInsets.all(14),
+decoration: BoxDecoration(
+color: AppColors.softBlueBg,
+borderRadius: BorderRadius.circular(14),
+),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+Text(
+'$_selectedCountry Visa Readiness',
+style: const TextStyle(
+fontSize: 14,
+fontWeight: FontWeight.w800,
+color: AppColors.darkNavy),
+),
+Text(
+'${(progress * 100).round()}% ($doneCount/${steps.length})',
+style: const TextStyle(
+fontSize: 13,
+fontWeight: FontWeight.w800,
+color: AppColors.primaryBlue),
+),
+],
+),
+const SizedBox(height: 8),
+ClipRRect(
+borderRadius: BorderRadius.circular(8),
+child: LinearProgressIndicator(
+value: progress,
+minHeight: 8,
+backgroundColor: Colors.white,
+color: AppColors.accentGreen,
+),
 ),
 ],
 ),
@@ -269,7 +269,8 @@ Expanded(
 child: Text(
 step['title']!,
 style: const TextStyle(
-fontSize: 13.5, fontWeight: FontWeight.w700),
+fontSize: 13.5,
+fontWeight: FontWeight.w700),
 ),
 ),
 ],
@@ -343,7 +344,8 @@ crossAxisAlignment: CrossAxisAlignment.start,
 children: [
 Text(item['title']!,
 style: const TextStyle(
-fontSize: 14, fontWeight: FontWeight.w700)),
+fontSize: 14,
+fontWeight: FontWeight.w700)),
 Text(item['org']!,
 style: const TextStyle(
 fontSize: 11.5,
