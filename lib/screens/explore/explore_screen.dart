@@ -7,10 +7,10 @@ import 'package:abrovia/services/ai_matching_service.dart';
 import 'package:abrovia/widgets/abrovia_widgets.dart';
 import 'package:abrovia/screens/explore/detail_screens.dart';
 import 'package:abrovia/screens/explore/official_portals_screen.dart';
+import 'package:abrovia/screens/auth/profile_setup_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
-
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
 }
@@ -22,7 +22,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('AI University & Grant Match'),
@@ -30,53 +29,72 @@ class _ExploreScreenState extends State<ExploreScreen> {
           IconButton(
             icon: const Icon(Icons.public_rounded),
             tooltip: 'Official Websites',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const OfficialPortalsScreen(initialFilter: 1)),
-            ),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => const OfficialPortalsScreen(initialFilter: 1))),
           ),
         ],
       ),
       body: SafeArea(
         child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: user != null
-              ? FirebaseFirestore.instance
-                  .collection('students')
-                  .doc(user.uid)
-                  .snapshots()
-              : null,
+          stream: user != null ? FirebaseFirestore.instance.collection('students').doc(user.uid).snapshots() : null,
           builder: (context, snapshot) {
             final p = snapshot.data?.data() ?? {};
             final cgpa = p['cgpa'] as String?;
             final english = p['englishTest'] as String?;
+            final ieltsStatus = p['ieltsStatus'] as String?;
             final countries = p['preferredCountries'] as List<dynamic>?;
+            final completionPct = AiMatchingService.computeProfileCompletion(p);
 
-            final filteredUnis = MockData.universities
-                .where((u) =>
-                    u.name.toLowerCase().contains(_query.toLowerCase()) ||
-                    u.country.toLowerCase().contains(_query.toLowerCase()) ||
-                    u.topProgram.toLowerCase().contains(_query.toLowerCase()))
-                .toList();
+            final filteredUnis = MockData.universities.where((u) =>
+                u.name.toLowerCase().contains(_query.toLowerCase()) ||
+                u.country.toLowerCase().contains(_query.toLowerCase()) ||
+                u.topProgram.toLowerCase().contains(_query.toLowerCase())).toList();
 
-            final filteredSch = MockData.scholarships
-                .where((s) =>
-                    s.title.toLowerCase().contains(_query.toLowerCase()) ||
-                    s.country.toLowerCase().contains(_query.toLowerCase()))
-                .toList();
+            final filteredSch = MockData.scholarships.where((s) =>
+                s.title.toLowerCase().contains(_query.toLowerCase()) ||
+                s.country.toLowerCase().contains(_query.toLowerCase())).toList();
 
             return Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: Column(
                 children: [
-                  TextField(
-                    onChanged: (val) => setState(() => _query = val),
-                    decoration: const InputDecoration(
-                      hintText: 'Search university, country, or scholarship...',
-                      prefixIcon: Icon(Icons.search_rounded, size: 20),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.softBlueBg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.25)),
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 22,
+                          backgroundColor: AppColors.primaryBlue,
+                          child: Text('$completionPct%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Overall Profile Completion', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.darkNavy)),
+                              const SizedBox(height: 2),
+                              Text('CGPA: ${(cgpa != null && cgpa.isNotEmpty) ? cgpa : 'Not set'} | ${english ?? 'IELTS Not Taken Yet'}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => const ProfileSetupScreen())),
+                          child: const Text('Update', style: TextStyle(fontWeight: FontWeight.w700)),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
+                  TextField(
+                    onChanged: (val) => setState(() => _query = val),
+                    decoration: const InputDecoration(hintText: 'Search university, country, or scholarship...', prefixIcon: Icon(Icons.search_rounded, size: 20)),
+                  ),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       _segmentButton('Universities (${filteredUnis.length})', 0),
@@ -84,66 +102,34 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       _segmentButton('Scholarships (${filteredSch.length})', 1),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Expanded(
                     child: _tab == 0
                         ? ListView.separated(
                             padding: const EdgeInsets.only(bottom: 20),
                             itemCount: filteredUnis.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (_, i) {
+                            separatorBuilder: (c, i) => const SizedBox(height: 10),
+                            itemBuilder: (c, i) {
                               final uni = filteredUnis[i];
-                              final liveScore = AiMatchingService.scoreUniversity(
-                                uni,
-                                cgpaStr: cgpa,
-                                englishStr: english,
-                                preferredCountries: countries,
-                              );
+                              final liveScore = AiMatchingService.scoreUniversity(uni, cgpaStr: cgpa, englishStr: english, ieltsStatus: ieltsStatus, preferredCountries: countries);
                               return GestureDetector(
-                                onTap: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        UniversityDetailScreen(university: uni),
-                                  ),
-                                ),
+                                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (c) => UniversityDetailScreen(university: uni))),
                                 child: Container(
                                   padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border:
-                                        Border.all(color: AppColors.borderLight),
-                                  ),
+                                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.borderLight)),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
-                                          Text(uni.flag,
-                                              style:
-                                                  const TextStyle(fontSize: 22)),
+                                          Text(uni.flag, style: const TextStyle(fontSize: 22)),
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                Text(uni.name,
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: const TextStyle(
-                                                        fontSize: 14,
-                                                        fontWeight:
-                                                            FontWeight.w700)),
-                                                Text(
-                                                    '${uni.city}, ${uni.country} • QS #${uni.qsRank}',
-                                                    style: const TextStyle(
-                                                        fontSize: 12,
-                                                        color: AppColors
-                                                            .textSecondary)),
+                                                Text(uni.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                                                Text('${uni.city}, ${uni.country} | QS #${uni.qsRank}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                                               ],
                                             ),
                                           ),
@@ -152,24 +138,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                       ),
                                       const SizedBox(height: 10),
                                       Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Expanded(
-                                            child: Text(uni.topProgram,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                    fontSize: 12.5,
-                                                    fontWeight: FontWeight.w600,
-                                                    color:
-                                                        AppColors.primaryBlue)),
-                                          ),
+                                          Expanded(child: Text(uni.topProgram, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.primaryBlue))),
                                           const SizedBox(width: 8),
-                                          Text(uni.pkrEquivalent,
-                                              style: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700)),
+                                          Text(uni.pkrEquivalent, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                                         ],
                                       ),
                                     ],
@@ -181,107 +154,61 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         : ListView.separated(
                             padding: const EdgeInsets.only(bottom: 20),
                             itemCount: filteredSch.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (_, i) {
+                            separatorBuilder: (c, i) => const SizedBox(height: 10),
+                            itemBuilder: (c, i) {
                               final sch = filteredSch[i];
-                              final liveScore =
-                                  AiMatchingService.scoreScholarship(
-                                sch,
-                                cgpaStr: cgpa,
-                                englishStr: english,
-                                preferredCountries: countries,
-                              );
+                              final liveScore = AiMatchingService.scoreScholarship(sch, cgpaStr: cgpa, englishStr: english, ieltsStatus: ieltsStatus, preferredCountries: countries);
                               return GestureDetector(
-                                onTap: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => ScholarshipDetailScreen(
-                                        scholarship: sch),
-                                  ),
-                                ),
+                                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (c) => ScholarshipDetailScreen(scholarship: sch))),
                                 child: Container(
                                   padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border:
-                                        Border.all(color: AppColors.borderLight),
-                                  ),
+                                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.borderLight)),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(
-                                        children: [
-                                          Text(sch.flag,
-                                              style:
-                                                  const TextStyle(fontSize: 22)),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Text(sch.title,
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                    fontSize: 13.5,
-                                                    fontWeight:
-                                                        FontWeight.w700)),
-                                          ),
-                                          MatchBadge(percent: liveScore),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        '${sch.fundingType} • ${sch.monthlyStipend}',
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.primaryBlue,
-                                            fontWeight: FontWeight.w600),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text('Deadline: ${sch.deadline}',
-                                          style: const TextStyle(
-                                              fontSize: 11.5,
-                                              color: AppColors.textSecondary)),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _segmentButton(String label, int index) {
-    final active = _tab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _tab = index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: active ? AppColors.primaryBlue : Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-                color: active ? AppColors.primaryBlue : AppColors.borderLight),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: active ? Colors.white : AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+children: [
+Text(sch.flag, style: const TextStyle(fontSize: 22)),
+const SizedBox(width: 10),
+Expanded(child: Text(sch.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))),
+MatchBadge(percent: liveScore),
+],
+),
+const SizedBox(height: 8),
+Text('${sch.fundingType} | ${sch.monthlyStipend}', style: const TextStyle(fontSize: 12, color: AppColors.primaryBlue, fontWeight: FontWeight.w600)),
+const SizedBox(height: 4),
+Text('Deadline: ${sch.deadline}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+],
+),
+),
+);
+},
+),
+),
+],
+),
+);
+},
+),
+),
+);
+}
+Widget _segmentButton(String label, int index) {
+final active = _tab == index;
+return Expanded(
+child: GestureDetector(
+onTap: () => setState(() => _tab = index),
+child: Container(
+padding: const EdgeInsets.symmetric(vertical: 10),
+decoration: BoxDecoration(
+color: active ? AppColors.primaryBlue : Colors.white,
+borderRadius: BorderRadius.circular(10),
+border: Border.all(color: active ? AppColors.primaryBlue : AppColors.borderLight),
+),
+alignment: Alignment.center,
+child: Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: active ? Colors.white : AppColors.textPrimary)),
+),
+),
+);
+}
 }
